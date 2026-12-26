@@ -42,8 +42,8 @@ export function Anatomy() {
           <div className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-2xl border border-[#FBF9F2]/12 bg-[#1D1B2E]">
               <img
-                src="/images/action-scrub.jpg"
-                alt="Taekwondo athlete demonstrating an extended kick with balanced posture"
+                src="/images/group-3.jpeg"
+                alt="Yoddha Taekwondo Academy students training inside Polo Field Indoor Hall"
                 loading="lazy"
                 className="aspect-[16/9] w-full object-cover object-center lg:aspect-[4/3]"
               />

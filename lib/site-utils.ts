@@ -92,7 +92,7 @@ export function buildAcademyJsonLd(baseUrl?: string | null) {
 
   if (resolvedUrl) {
     sportsLocation.url = resolvedUrl;
-    sportsLocation.image = `${resolvedUrl}/images/dojo-hero-no-human.jpg`;
+    sportsLocation.image = `${resolvedUrl}/images/hall-1.jpeg`;
   }
 
   if (SITE_CONFIG.phone) {

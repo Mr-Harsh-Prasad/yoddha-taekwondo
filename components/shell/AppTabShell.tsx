@@ -12,6 +12,7 @@ import {
   AffiliationsSlide,
   CoachSlide,
   CtaSlide,
+  PhotosSlide,
   ReviewsLocationSlide,
 } from '@/components/home/HomeSlides';
 import { TaekwondoView } from '@/components/taekwondo/TaekwondoView';
@@ -249,6 +250,7 @@ export function AppTabShell() {
     <CoachSlide key="coach" />,
     <AffiliationsSlide key="affiliations" />,
     <ReviewsLocationSlide key="reviews" />,
+    <PhotosSlide key="gallery" />,
     <CtaSlide
       key="cta"
       onNavigateTab={(path) => navigateTab(path === '/booking' ? 'booking' : 'taekwondo')}

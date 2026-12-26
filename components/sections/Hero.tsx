@@ -47,23 +47,46 @@ export function Hero({
       aria-labelledby="hero-heading"
       className="relative flex h-full w-full flex-col justify-between overflow-clip bg-transparent text-[#0F172A]"
     >
-      {/* Subtle architectural texture behind dark-on-light White Belt canvas */}
+      {/* Subtle architectural hall texture behind dark-on-light White Belt canvas */}
       <div
         aria-hidden="true"
         data-depth-layer="back"
         className="pointer-events-none absolute inset-0 z-0 will-change-transform"
       >
         <img
-          src="/images/dojo-hero-no-human.jpg"
+          src="/images/hall-2.jpeg"
           alt=""
-          className="h-full w-full object-cover object-center opacity-[0.08]"
+          className="h-full w-full object-cover object-center opacity-[0.06]"
         />
       </div>
 
-      {/* Main Content */}
+      {/* Hero Cutout Image positioned on the right side */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-12 right-0 z-[5] flex h-[64dvh] w-auto items-end justify-end sm:bottom-8 sm:right-2 sm:h-[80dvh] lg:bottom-0 lg:right-8 lg:h-[94dvh] xl:right-16"
+      >
+        {/* Subtle warm red/gold aura behind transparent cutout */}
+        <div
+          className="absolute bottom-[8%] right-[16%] h-[68%] w-[68%] rounded-full opacity-55 blur-3xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(220,38,38,0.22) 0%, rgba(212,160,23,0.18) 52%, transparent 78%)',
+          }}
+        />
+        <img
+          src="/images/hero.png"
+          alt=""
+          className="relative h-[128%] w-auto max-w-none origin-bottom translate-x-[12%] translate-y-[11%] select-none object-contain object-bottom opacity-[0.28] drop-shadow-[0_24px_38px_rgba(15,23,42,0.24)] sm:translate-x-[6%] sm:opacity-95 lg:translate-x-0"
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#E7E1D3] via-[#E7E1D3]/45 to-transparent sm:h-16"
+        />
+      </div>
+
+      {/* Main Content (left side) */}
       <div
         data-depth-layer="front"
-        className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 pt-16 pb-20 sm:px-8 sm:pt-20 lg:px-14"
+        className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 pt-16 pb-20 sm:px-8 sm:pt-20 sm:pr-[38vw] lg:px-14 lg:pr-[36vw]"
       >
         {/* Top Meta Strip */}
         <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[9px] uppercase tracking-[0.16em] text-[#0F172A]/75 sm:gap-3 sm:text-[11px] sm:tracking-[0.2em]">

@@ -1,16 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
   Award,
   BookOpen,
   CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
+  FileText,
   Instagram,
   MapPin,
+  Maximize2,
   Navigation,
   ShieldCheck,
   Star,
@@ -35,10 +39,10 @@ export function AboutSlide() {
         className="pointer-events-none absolute inset-0"
       >
         <img
-          src="/images/manifesto-dobok.jpg"
+          src="/images/group-3.jpeg"
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover opacity-[0.06]"
+          className="h-full w-full object-cover opacity-[0.07]"
         />
       </div>
 
@@ -181,11 +185,13 @@ export function CoachSlide() {
           >
             <div className="flex items-start gap-3.5 sm:gap-5">
               {coachProfile.photoUrl ? (
-                <img
-                  src={coachProfile.photoUrl}
-                  alt={coachProfile.name ?? coachProfile.role}
-                  className="h-14 w-14 shrink-0 rounded-2xl border border-[#FEFCE8]/20 object-cover sm:h-20 sm:w-20"
-                />
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#F59E0B]/45 bg-gradient-to-b from-[#FEFCE8] to-[#D6D3D1] shadow-md sm:h-24 sm:w-24">
+                  <img
+                    src={coachProfile.photoUrl}
+                    alt={coachProfile.name ?? coachProfile.role}
+                    className="h-full w-full object-cover object-[53%_48%]"
+                  />
+                </div>
               ) : (
                 <div
                   aria-hidden="true"
@@ -337,11 +343,13 @@ export function CoachSlide() {
               <div className="flex items-start justify-between gap-4 border-b border-[#FEFCE8]/15 pb-4">
                 <div className="flex items-center gap-3.5">
                   {coachProfile.photoUrl ? (
-                    <img
-                      src={coachProfile.photoUrl}
-                      alt={coachProfile.name ?? coachProfile.role}
-                      className="h-14 w-14 rounded-2xl border border-[#FEFCE8]/20 object-cover"
-                    />
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[#F59E0B]/50 bg-gradient-to-b from-[#FEFCE8] to-[#D6D3D1] shadow-md">
+                      <img
+                        src={coachProfile.photoUrl}
+                        alt={coachProfile.name ?? coachProfile.role}
+                        className="h-full w-full object-cover object-[53%_48%]"
+                      />
+                    </div>
                   ) : (
                     <div
                       aria-hidden="true"
@@ -676,6 +684,18 @@ export function ReviewsLocationSlide() {
                 Get Directions
               </a>
 
+              {academyData.admissionFormPdfUrl && (
+                <a
+                  href={academyData.admissionFormPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#F59E0B]/50 bg-[#291512] px-4 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FEF3C7] transition-colors hover:bg-[#F59E0B]/20"
+                >
+                  <FileText className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+                  <span>Admission Form</span>
+                </a>
+              )}
+
               {academyIgUrl ? (
                 <a
                   href={academyIgUrl}
@@ -701,8 +721,292 @@ export function ReviewsLocationSlide() {
 }
 
 /**
- * Slide 06 — CTA to /booking & /taekwondo (Black Belt: #09090B bg, #EAB308 gold, #FAFAFA white)
- * Includes small Instagram icon link.
+ * Slide 06 — Swipeable Academy Photo Gallery Carousel (hall-1, hall-2, group-0..4)
+ */
+export function PhotosSlide() {
+  const items = SITE_CONFIG.gallery;
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const lightboxTouchXRef = useRef<number | null>(null);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+
+  const scrollToIndex = useCallback((idx: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const clamped = Math.max(0, Math.min(items.length - 1, idx));
+    const card = track.children[clamped] as HTMLElement | undefined;
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+    setActiveSlideIdx(clamped);
+  }, [items.length]);
+
+  const handleTrackScroll = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const center = track.scrollLeft + track.clientWidth / 2;
+    let closestIdx = 0;
+    let closestDist = Number.POSITIVE_INFINITY;
+    for (let i = 0; i < track.children.length; i++) {
+      const child = track.children[i] as HTMLElement;
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - center);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setActiveSlideIdx(closestIdx);
+  }, []);
+
+  const prevLightbox = useCallback(() => {
+    setLightboxIdx((prev) =>
+      prev === null ? null : (prev - 1 + items.length) % items.length
+    );
+  }, [items.length]);
+
+  const nextLightbox = useCallback(() => {
+    setLightboxIdx((prev) => (prev === null ? null : (prev + 1) % items.length));
+  }, [items.length]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    document.documentElement.dataset.scrollLock = 'true';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowLeft') prevLightbox();
+      if (e.key === 'ArrowRight') nextLightbox();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      delete document.documentElement.dataset.scrollLock;
+    };
+  }, [lightboxIdx, prevLightbox, nextLightbox]);
+
+  const activeLightboxItem = lightboxIdx !== null ? items[lightboxIdx] : null;
+
+  return (
+    <section
+      aria-labelledby="photos-heading"
+      className="relative flex h-full w-full flex-col justify-center bg-transparent px-5 pt-16 pb-24 text-[#FAFAFA] sm:px-8 lg:px-14"
+    >
+      <div data-depth-layer="front" className="mx-auto w-full max-w-[1160px]">
+        <div className="mb-4 flex items-end justify-between gap-4 sm:mb-6">
+          <div>
+            <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.22em] text-[#A99BEA] sm:text-xs">
+              Inside the Hall · Swipe or Tap
+            </p>
+            <h2
+              id="photos-heading"
+              className="font-display mt-1 text-[clamp(2.1rem,7.8vw,4.4rem)] font-bold uppercase leading-[0.94] tracking-[-0.02em] text-[#FAFAFA]"
+            >
+              <span className="flex flex-wrap gap-x-[0.22em]">
+                <span data-kinetic-beat="0" className="inline-block origin-center will-change-transform">
+                  Academy
+                </span>
+                <span
+                  data-kinetic-beat="1"
+                  className="inline-block origin-center text-[#F59E0B] will-change-transform"
+                >
+                  Gallery
+                </span>
+              </span>
+            </h2>
+          </div>
+
+          <div className="hidden items-center gap-2 sm:flex">
+            <span className="font-mono-tech mr-2 text-xs uppercase tracking-[0.14em] text-[#FAFAFA]/70 tabular-nums">
+              {String(activeSlideIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+            </span>
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeSlideIdx - 1)}
+              disabled={activeSlideIdx === 0}
+              aria-label="Previous photo"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B] disabled:opacity-35"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToIndex(activeSlideIdx + 1)}
+              disabled={activeSlideIdx === items.length - 1}
+              aria-label="Next photo"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B] disabled:opacity-35"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {/* Swipeable Horizontal Snap Track (blocks parent tab-swipe) */}
+        <div
+          ref={trackRef}
+          data-no-tab-swipe="true"
+          onScroll={handleTrackScroll}
+          className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:gap-4 sm:px-0"
+        >
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setLightboxIdx(idx)}
+              className="group relative flex w-[78vw] max-w-[360px] shrink-0 snap-center flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#18181B]/90 text-left transition-colors hover:border-[#F59E0B]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] sm:w-[320px] lg:w-[340px]"
+            >
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0F0F12]">
+                <img
+                  src={item.image}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                  className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                    item.aspect === 'portrait' ? 'object-cover object-center' : 'object-cover object-top'
+                  }`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/90 via-transparent to-transparent" />
+                <span
+                  aria-hidden="true"
+                  className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-[#09090B]/65 text-white backdrop-blur-sm transition-colors group-hover:border-[#F59E0B] group-hover:text-[#F59E0B]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                </span>
+                <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-[#09090B]/65 px-2.5 py-0.5 font-mono-tech text-[9px] uppercase tracking-[0.14em] text-[#A99BEA] backdrop-blur-sm">
+                  {item.category}
+                </span>
+              </div>
+              <div className="p-3.5 sm:p-4">
+                <h3 className="font-display text-lg font-bold uppercase leading-tight text-[#FAFAFA] sm:text-xl">
+                  {item.title}
+                </h3>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#FAFAFA]/75 sm:text-xs">
+                  {item.caption}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Dots + Mobile Counter */}
+        <div
+          data-no-tab-swipe="true"
+          className="mt-4 flex items-center justify-center gap-2 sm:mt-5"
+        >
+          {items.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToIndex(idx)}
+              aria-label={`View photo ${idx + 1}: ${item.title}`}
+              className={`h-2 rounded-full transition-all ${
+                idx === activeSlideIdx
+                  ? 'w-7 bg-[#F59E0B]'
+                  : 'w-2 bg-white/30 hover:bg-white/60'
+              }`}
+            />
+          ))}
+        </div>
+        <p className="mt-2 text-center font-mono-tech text-[9px] uppercase tracking-[0.16em] text-[#FAFAFA]/60 sm:hidden">
+          Swipe photos left / right · Tap to zoom
+        </p>
+      </div>
+
+      {/* Fullscreen Lightbox Modal */}
+      {activeLightboxItem &&
+        lightboxIdx !== null &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Viewing ${activeLightboxItem.title}`}
+            data-no-tab-swipe="true"
+            className="fixed inset-0 z-[130] flex flex-col justify-between bg-[#09090B]/95 p-4 backdrop-blur-md sm:p-8"
+            onTouchStart={(e) => {
+              lightboxTouchXRef.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (lightboxTouchXRef.current === null) return;
+              const delta = (e.changedTouches[0]?.clientX ?? 0) - lightboxTouchXRef.current;
+              if (delta > 56) prevLightbox();
+              if (delta < -56) nextLightbox();
+              lightboxTouchXRef.current = null;
+            }}
+          >
+            <div className="mx-auto flex w-full max-w-[1280px] items-center justify-between gap-4">
+              <span className="font-mono-tech text-xs uppercase tracking-[0.18em] text-[#A99BEA] tabular-nums">
+                {String(lightboxIdx + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')} · {activeLightboxItem.category}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightboxIdx(null)}
+                aria-label="Close photo viewer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="relative mx-auto my-4 flex min-h-0 w-full max-w-[1280px] flex-1 items-center justify-center">
+              <button
+                type="button"
+                onClick={prevLightbox}
+                aria-label="Previous photo"
+                className="absolute left-0 z-10 hidden h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#09090B]/70 text-white transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B] sm:inline-flex"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <img
+                src={activeLightboxItem.image}
+                alt={activeLightboxItem.imageAlt}
+                className="max-h-[70dvh] max-w-full rounded-xl border border-white/15 object-contain shadow-2xl"
+              />
+              <button
+                type="button"
+                onClick={nextLightbox}
+                aria-label="Next photo"
+                className="absolute right-0 z-10 hidden h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#09090B]/70 text-white transition-colors hover:border-[#F59E0B] hover:text-[#F59E0B] sm:inline-flex"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mx-auto max-w-2xl text-center">
+              <h3 className="font-display text-2xl font-bold uppercase text-white sm:text-3xl">
+                {activeLightboxItem.title}
+              </h3>
+              <p className="mt-1.5 text-xs text-white/75 sm:text-sm">
+                {activeLightboxItem.caption}
+              </p>
+              <div className="mt-4 flex justify-center gap-4 sm:hidden">
+                <button
+                  type="button"
+                  onClick={prevLightbox}
+                  aria-label="Previous photo"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={nextLightbox}
+                  aria-label="Next photo"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </section>
+  );
+}
+
+/**
+ * Slide 07 — CTA to /booking & /taekwondo (Black Belt: #09090B bg, #EAB308 gold, #FAFAFA white)
+ * Includes small Instagram icon link and Admission Form PDF link.
  */
 export function CtaSlide({
   onNavigateTab,
@@ -723,10 +1027,10 @@ export function CtaSlide({
         className="pointer-events-none absolute inset-0"
       >
         <img
-          src="/images/mat-light-architecture.jpg"
+          src="/images/hall-2.jpeg"
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover opacity-[0.14]"
+          className="h-full w-full object-cover opacity-[0.12]"
         />
       </div>
 
@@ -788,10 +1092,21 @@ export function CtaSlide({
           </button>
         </div>
 
-        <div className="mt-6 flex items-center justify-center gap-3 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FAFAFA]/70">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#FAFAFA]/70">
           <span>
             {SITE_CONFIG.schedule.daysLabel} · {SITE_CONFIG.schedule.hoursLabel}
           </span>
+          {academyData.admissionFormPdfUrl && (
+            <a
+              href={academyData.admissionFormPdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#EAB308]/45 px-3 py-1 text-[#EAB308] transition-colors hover:bg-[#EAB308] hover:text-[#09090B]"
+            >
+              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Admission Form</span>
+            </a>
+          )}
           {academyIgUrl ? (
             <a
               href={academyIgUrl}

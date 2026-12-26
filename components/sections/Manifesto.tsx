@@ -14,7 +14,7 @@ export function Manifesto() {
         className="pointer-events-none absolute inset-0 lg:hidden"
       >
         <img
-          src="/images/manifesto-dobok.jpg"
+          src="/images/group-0.jpeg"
           alt=""
           loading="lazy"
           className="h-full w-full object-cover opacity-[0.09]"
@@ -58,8 +58,8 @@ export function Manifesto() {
         <div className="hidden lg:col-span-4 lg:block">
           <div className="overflow-hidden rounded-2xl border border-[#151422]/12 bg-[#151422] shadow-xl">
             <img
-              src="/images/manifesto-dobok.jpg"
-              alt="Macro texture of a white cotton Taekwondo dobok lapel and tied black belt"
+              src="/images/group-0.jpeg"
+              alt="Black-belt instructors and students of Yoddha Taekwondo Academy"
               loading="lazy"
               className="aspect-[3/4] max-h-[56vh] w-full object-cover"
             />

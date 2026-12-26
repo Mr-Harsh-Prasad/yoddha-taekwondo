@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Navigation, Phone } from 'lucide-react';
+import { ArrowUpRight, FileText, Instagram, Navigation, Phone } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
+import { academyData } from '@/config/academyData';
 import { getMapsDirectionsUrl } from '@/lib/site-utils';
 
 const NAV_LINKS = [
@@ -62,6 +63,30 @@ export function Footer() {
                 >
                   WhatsApp
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              )}
+
+              {academyData.admissionFormPdfUrl && (
+                <a
+                  href={academyData.admissionFormPdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-[#2D1622] transition-colors hover:border-[#E11D74] hover:text-[#E11D74]"
+                >
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  Admission Form
+                </a>
+              )}
+
+              {academyData.academyInfo.instagramUrl && (
+                <a
+                  href={academyData.academyInfo.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.14em] text-[#2D1622] transition-colors hover:border-[#E11D74] hover:text-[#E11D74]"
+                >
+                  <Instagram className="h-4 w-4" aria-hidden="true" />
+                  Instagram
                 </a>
               )}
 

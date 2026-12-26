@@ -50,23 +50,28 @@ export interface AffiliationItem {
 export const academyData = {
   /** Academy social links (leave `null` for clean neutral state). */
   academyInfo: {
-    instagramUrl: null as string | null,
-    instagramHandle: null as string | null,
+    instagramUrl: 'https://www.instagram.com/yoddha_taekwondo_academy_03',
+    instagramHandle: '@yoddha_taekwondo_academy_03',
   } satisfies AcademyInfo,
+
+  /** Official admission form PDF stored in `public/admission-form/`. */
+  admissionFormPdfUrl: '/admission-form/yoddha%20admission%20forn.pdf',
+  admissionFormPdfLabel: 'Admission Form (PDF)',
+  admissionFormDownloadName: 'Yoddha-Taekwondo-Admission-Form.pdf',
 
   /** Optional PDF brochure / syllabus URL (e.g. '/docs/yoddha-brochure.pdf' or external link). */
   brochurePdfUrl: null as string | null,
   brochurePdfLabel: 'Academy Brochure (PDF)',
 
   coachProfile: {
-    name: null as string | null,
-    monogram: 'YT',
+    name: 'Kanhaiya Khandelwal',
+    monogram: 'KK',
     role: 'Head Coach & Lead Instructor',
-    beltRank: null as string | null,
+    beltRank: 'Black Belt',
     experienceYears: null as string | null,
-    photoUrl: null as string | null,
-    instagramUrl: null as string | null,
-    instagramHandle: null as string | null,
+    photoUrl: '/images/coach-profile.png',
+    instagramUrl: 'https://www.instagram.com/kanhaiya_tkd_03/',
+    instagramHandle: '@kanhaiya_tkd_03',
     shortBio:
       'Evening training at Polo Field Indoor Hall is led with close attention to safe technique, posture correction, age-appropriate pacing, and steady discipline.',
     fullBio: [

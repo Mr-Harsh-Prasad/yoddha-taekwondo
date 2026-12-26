@@ -18,7 +18,7 @@ export function TrialBanner() {
         <div className="relative overflow-hidden rounded-3xl border border-[#A99BEA]/25 bg-[#1D1B2E] p-8 sm:p-12 lg:p-16">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             <img
-              src="/images/mat-light-architecture.jpg"
+              src="/images/hall-2.jpeg"
               alt=""
               loading="lazy"
               className="h-full w-full object-cover opacity-20"
