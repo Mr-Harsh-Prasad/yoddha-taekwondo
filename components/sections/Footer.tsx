@@ -143,8 +143,30 @@ export function Footer() {
           <div className="font-display text-center text-[clamp(4.5rem,20vw,15rem)] font-bold uppercase leading-[0.84] tracking-[-0.03em] text-[#CBD5E1]/70">
             YODDHA
           </div>
+
+          {/* Developer Credit — centered right under YODDHA */}
+          <div className="mt-5 flex justify-center sm:mt-7">
+            <a
+              href="https://www.instagram.com/mr_harshprasad"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-5 py-2.5 text-xs text-[#5C3B4D] shadow-sm transition-all duration-200 hover:border-[#E11D74] hover:shadow-md"
+            >
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#64748B]">
+                Designed &amp; Developed by
+              </span>
+              <span className="font-semibold text-[#2D1622] transition-colors group-hover:text-[#E11D74]">
+                Mr Harsh Prasad
+              </span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 text-[#E11D74] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
 
+        {/* Bottom Footer Row (now clean with 3 balanced items) */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[#CBD5E1] pt-6 font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#64748B] sm:flex-row sm:items-center">
           <span>
             © {SITE_CONFIG.seoLastModified.slice(0, 4)} {SITE_CONFIG.name}
