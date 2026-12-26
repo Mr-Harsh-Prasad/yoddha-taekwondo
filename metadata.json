@@ -1,0 +1,6 @@
+{
+  "name": "Yoddha Taekwondo Academy",
+  "description": "Cinematic website for Yoddha Taekwondo Academy in Laheriasarai, Darbhanga, Bihar featuring evening training programs, belt progression, and Polo Field Indoor Hall directions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
