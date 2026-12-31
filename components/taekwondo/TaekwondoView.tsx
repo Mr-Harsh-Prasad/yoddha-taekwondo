@@ -1,8 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Check, Clock, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Clock, Search, Volume2, X } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
+import { cn } from '@/lib/utils';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { DICTIONARY } from '@/config/translations';
 
 type Category = 'all' | 'programs' | 'belts' | 'tenets' | 'technique' | 'flow';
 
@@ -15,17 +18,100 @@ const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'flow', label: 'Class Flow' },
 ];
 
+const BELT_PROGRESS_KEY = 'yoddha_belt_progress_v1';
+const FIRST_DAY_KEY = 'yoddha_first_day_v1';
+
+interface BeltProgressState {
+  [rank: string]: boolean[];
+}
+
+function loadBeltProgress(): BeltProgressState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(BELT_PROGRESS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveBeltProgress(progress: BeltProgressState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(BELT_PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // ignore
+  }
+}
+
+function loadFirstDayChecklist(): boolean[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(FIRST_DAY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveFirstDayChecklist(checked: boolean[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(FIRST_DAY_KEY, JSON.stringify(checked));
+  } catch {
+    // ignore
+  }
+}
+
 function matchesQuery(q: string, fields: (string | undefined)[]) {
   if (!q) return true;
   return fields.some((f) => f?.toLowerCase().includes(q));
 }
 
+function speakKorean(text: string): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ko-KR';
+  utterance.rate = 0.9;
+  utterance.pitch = 1.1;
+  window.speechSynthesis.speak(utterance);
+}
+
+const CLASS_COMMANDS = [
+  { korean: '차렷', romanized: 'Charyeot', english: 'Attention' },
+  { korean: '경례', romanized: 'Kyungnye', english: 'Bow' },
+  { korean: '준비', romanized: 'Joonbi', english: 'Ready' },
+  { korean: '시작', romanized: 'Shijak', english: 'Begin' },
+  { korean: '그만', romanized: 'Keuman', english: 'Stop' },
+];
+
 export function TaekwondoView() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category>('all');
   const [expandedProgram, setExpandedProgram] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState<string | null>(null);
+  const [beltProgress, setBeltProgress] = useState<BeltProgressState>(() => {
+    if (typeof window === 'undefined') return {};
+    return loadBeltProgress();
+  });
+  const [firstDayChecked, setFirstDayChecked] = useState<boolean[]>(() => {
+    if (typeof window === 'undefined') return [];
+    return loadFirstDayChecklist();
+  });
+  const synthRef = useRef<SpeechSynthesis | null>(null);
+
+  const { lang } = useLanguage();
+  const t = DICTIONARY[lang];
 
   const q = query.trim().toLowerCase();
+
+  // Initialize speech synthesis reference on mount
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      synthRef.current = window.speechSynthesis;
+    }
+  }, []);
 
   const filteredPrograms = useMemo(() => {
     if (category !== 'all' && category !== 'programs') return [];
@@ -62,9 +148,10 @@ export function TaekwondoView() {
     );
   }, [category, q]);
 
+  const CHECKLIST_ITEMS = [t.checklistItem1, t.checklistItem2, t.checklistItem3, t.checklistItem4];
   const showChecklist =
     (category === 'all' || category === 'flow') &&
-    (!q || matchesQuery(q, ['first day checklist uniform water bottle dobok arrival', ...SITE_CONFIG.firstDayChecklist]));
+    (!q || matchesQuery(q, ['first day checklist uniform water bottle dobok arrival', ...CHECKLIST_ITEMS]));
 
   const totalResults =
     filteredPrograms.length +
@@ -73,6 +160,36 @@ export function TaekwondoView() {
     filteredAnatomy.length +
     filteredFlow.length +
     (showChecklist ? 1 : 0);
+
+  const allFirstDayChecked = firstDayChecked.length === CHECKLIST_ITEMS.length && firstDayChecked.every(Boolean);
+
+  const toggleBeltPillar = (rank: string, pillarIndex: number) => {
+    const next = { ...beltProgress };
+    const current = next[rank] ?? [false, false, false];
+    const updated = [...current];
+    updated[pillarIndex] = !updated[pillarIndex];
+    next[rank] = updated;
+    setBeltProgress(next);
+    saveBeltProgress(next);
+  };
+
+  const toggleFirstDayItem = (index: number) => {
+    const next = [...firstDayChecked];
+    next[index] = !next[index];
+    setFirstDayChecked(next);
+    saveFirstDayChecklist(next);
+  };
+
+  const resetBeltProgress = () => {
+    setBeltProgress({});
+    saveBeltProgress({});
+  };
+
+  const goToBooking = () => {
+    if (typeof window !== 'undefined') {
+      window.location.href = '/booking';
+    }
+  };
 
   return (
     <div className="min-h-full bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] px-5 pt-16 pb-[calc(96px+env(safe-area-inset-bottom))] text-[#2D1622] sm:px-8 lg:px-14">
@@ -127,6 +244,7 @@ export function TaekwondoView() {
             >
               {CATEGORIES.map((chip) => {
                 const active = category === chip.id;
+                const catLabel = chip.id === 'all' ? t.catAll : chip.id === 'programs' ? t.catPrograms : chip.id === 'belts' ? t.catBelts : chip.id === 'tenets' ? t.catTenets : chip.id === 'technique' ? t.catTechnique : t.catFlow;
                 return (
                   <button
                     key={chip.id}
@@ -134,13 +252,11 @@ export function TaekwondoView() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setCategory(chip.id)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors ${
-                      active
-                        ? 'border-[#E11D74] bg-[#E11D74] font-semibold text-white shadow-sm'
-                        : 'border-[#CBD5E1] bg-white/90 text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3] hover:text-[#2D1622]'
-                    }`}
+                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors ${active
+                      ? 'border-[#E11D74] bg-[#E11D74] font-semibold text-white shadow-sm'
+                      : 'border-[#CBD5E1] bg-white/90 text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3] hover:text-[#2D1622]'}`}
                   >
-                    {chip.label}
+                    {catLabel}
                   </button>
                 );
               })}
@@ -150,9 +266,7 @@ export function TaekwondoView() {
 
         {totalResults === 0 && (
           <div className="rounded-2xl border border-[#CBD5E1] bg-white/90 p-8 text-center shadow-sm">
-            <p className="font-display text-xl uppercase text-[#2D1622]">
-              No matching topics
-            </p>
+            <p className="font-display text-xl uppercase text-[#2D1622]">No matching topics</p>
             <p className="mt-1 text-xs text-[#5C3B4D]">
               Try searching for &ldquo;poomsae&rdquo;, &ldquo;white&rdquo;, &ldquo;courtesy&rdquo;, or &ldquo;sparring&rdquo;.
             </p>
@@ -160,14 +274,11 @@ export function TaekwondoView() {
         )}
 
         <div className="space-y-10">
-          {/* Five Tenets (Korean Terminology) */}
+          {/* Five Tenets (Korean Terminology) — with tap-to-pronounce */}
           {filteredTenets.length > 0 && (
             <section aria-labelledby="tkd-tenets-heading">
               <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                  id="tkd-tenets-heading"
-                  className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl"
-                >
+                <h2 id="tkd-tenets-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
                   Five Tenets of Taekwondo
                 </h2>
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
@@ -175,39 +286,103 @@ export function TaekwondoView() {
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredTenets.map((tenet) => (
-                  <article
-                    key={tenet.index}
-                    className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-tech text-[10px] font-semibold text-[#E11D74]">
-                        {tenet.index} / 05
-                      </span>
-                      <span className="rounded-full bg-[#FCE7F3] px-2.5 py-0.5 font-mono-tech text-[10px] text-[#9D174D]">
-                        {tenet.korean}
-                      </span>
-                    </div>
-                    <h3 className="font-display mt-2 text-2xl font-bold uppercase text-[#2D1622]">
-                      {tenet.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                      {tenet.description}
-                    </p>
-                  </article>
-                ))}
+                {filteredTenets.map((tenet) => {
+                  const isSpeaking = speaking === tenet.index;
+                  return (
+                    <article key={tenet.index} className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-tech text-[10px] font-semibold text-[#E11D74]">{tenet.index} / 05</span>
+                        <span className="rounded-full bg-[#FCE7F3] px-2.5 py-0.5 font-mono-tech text-[10px] text-[#9D174D]">
+                          {tenet.korean}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            speakKorean(tenet.korean);
+                            setSpeaking(tenet.index);
+                            window.setTimeout(() => setSpeaking(null), 2500);
+                          }}
+                          disabled={!('speechSynthesis' in window)}
+                          className={cn(
+                            'shrink-0 rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors',
+                            isSpeaking
+                              ? 'border-[#E11D74] bg-[#E11D74] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
+                          )}
+                          aria-label={`Listen to ${tenet.title} pronunciation`}
+                        >
+                          {isSpeaking ? (
+                            <Volume2 className="w-3 h-3" aria-hidden="true" />
+                          ) : (
+                            <Volume2 className="w-3 h-3" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                      <h3 className="font-display mt-2 text-2xl font-bold uppercase text-[#2D1622]">
+                        {tenet.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{tenet.description}</p>
+                    </article>
+                  );
+                })}
               </div>
             </section>
           )}
 
-          {/* Belt Progression */}
+          {/* Basic Class Commands — tap-to-pronounce strip */}
+          {(category === 'all' || category === 'tenets') && (
+            <section aria-labelledby="tkd-commands-heading" className="mt-6">
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 id="tkd-commands-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
+                  Basic Class Commands
+                </h2>
+                <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
+                  Tap to Hear Pronunciation
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-[#5C3B4D]/80 max-w-md">
+                Commands you&rsquo;ll hear in every evening batch at Polo Field Indoor Hall.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {CLASS_COMMANDS.map((cmd) => {
+                  const isSpeaking = speaking === cmd.romanized;
+                  return (
+                    <button
+                      key={cmd.romanized}
+                      type="button"
+                      onClick={() => {
+                        speakKorean(cmd.korean);
+                        setSpeaking(cmd.romanized);
+                        window.setTimeout(() => setSpeaking(null), 2500);
+                      }}
+                      disabled={!('speechSynthesis' in window)}
+                      className={cn(
+                        'shrink-0 rounded-xl border px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.12em] transition-colors',
+                        isSpeaking
+                          ? 'border-[#E11D74] bg-[#E11D74] text-white shadow-sm'
+                          : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
+                      )}
+                      aria-label={`Listen to ${cmd.english} pronunciation`}
+                    >
+                      <div className="text-[10px] text-[#94A3B8]">{cmd.english}</div>
+                      <div className="text-sm font-bold">{cmd.korean}</div>
+                    </button>
+                  );
+                })}
+              </div>
+              {!('speechSynthesis' in window) && (
+                <p className="mt-3 text-xs font-mono text-[#94A3B8]">
+                  Browser speech synthesis not available — tap buttons to read instead.
+                </p>
+              )}
+            </section>
+          )}
+
+          {/* Belt Progression — with interactive readiness checker */}
           {filteredBelts.length > 0 && (
             <section aria-labelledby="tkd-belts-heading">
               <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                  id="tkd-belts-heading"
-                  className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl"
-                >
+                <h2 id="tkd-belts-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
                   Belt Progression
                 </h2>
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
@@ -215,51 +390,89 @@ export function TaekwondoView() {
                 </span>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {filteredBelts.map((stage) => (
-                  <article
-                    key={stage.rank}
-                    className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className="relative h-3.5 w-12 overflow-hidden rounded-sm border border-[#94A3B8]"
-                          style={{ backgroundColor: stage.beltHex }}
-                        >
-                          {stage.beltStripeHex && (
-                            <span className="absolute bottom-0 right-1 top-0 w-1.5 bg-[#F4E7A1]" />
-                          )}
-                        </span>
-                        <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#64748B]">
-                          Stage {stage.index}
+                {filteredBelts.map((stage) => {
+                  const done = beltProgress[stage.rank] ?? [false, false, false];
+                  const doneCount = done.filter(Boolean).length;
+                  const pct = (doneCount / 3) * 100;
+                  return (
+                    <article key={stage.rank} className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            aria-hidden="true"
+                            className="relative h-3.5 w-12 overflow-hidden rounded-sm border border-[#94A3B8]"
+                            style={{ backgroundColor: stage.beltHex }}
+                          >
+                            {stage.beltStripeHex && (
+                              <span className="absolute bottom-0 right-1 top-0 w-1.5 bg-[#F4E7A1]" />
+                            )}
+                          </span>
+                          <span className="font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#64748B]">
+                            Stage {stage.index}
+                          </span>
+                        </div>
+                        <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
+                          {stage.subtitle}
                         </span>
                       </div>
-                      <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
-                        {stage.subtitle}
-                      </span>
-                    </div>
-                    <h3 className="font-display mt-2.5 text-2xl font-bold uppercase text-[#2D1622]">
-                      {stage.beltName}
-                    </h3>
-                    <p className="font-mono-tech mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9D174D]">
-                      {stage.focus}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                      {stage.description}
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {stage.pillars.map((pillar) => (
-                        <span
-                          key={pillar}
-                          className="rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono-tech text-[9px] uppercase tracking-[0.1em] text-[#334155]"
-                        >
-                          {pillar}
-                        </span>
-                      ))}
-                    </div>
-                  </article>
-                ))}
+                      <h3 className="font-display mt-2.5 text-2xl font-bold uppercase text-[#2D1622]">{stage.beltName}</h3>
+                      <p className="font-mono-tech mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9D174D]">
+                        {stage.focus}
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{stage.description}</p>
+
+                      {/* Readiness checklist */}
+                      <div className="mt-4 space-y-2">
+                        <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9D174D]">
+                          Practice Pillars ({doneCount} / 3)
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-[#E11D74] transition-all duration-300"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="font-mono-tech text-[10px] font-bold text-[#5C3B4D]">{pct}%</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5 mt-2">
+                          {stage.pillars.map((pillar, i) => (
+                            <button
+                              key={pillar}
+                              type="button"
+                              onClick={() => toggleBeltPillar(stage.rank, i)}
+                              className={cn(
+                                'rounded-lg border px-2 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.1em] transition-all',
+                                done[i]
+                                  ? 'border-[#E11D74] bg-[#E11D74] text-white'
+                                  : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#5C3B4D] hover:bg-[#FCE7F3]'
+                              )}
+                            >
+                              {pillar}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {stage.pillars.map((pillar) => (
+                          <span key={pillar} className="rounded-full border border-[#CBD5E1] bg-[#F8FAFC] px-2.5 py-0.5 font-mono-tech text-[9px] uppercase tracking-[0.1em] text-[#334155]">
+                            {pillar}
+                          </span>
+                        ))}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={resetBeltProgress}
+                  className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#94A3B8] hover:text-[#E11D74]"
+                >
+                  Reset Progress
+                </button>
               </div>
             </section>
           )}
@@ -268,10 +481,7 @@ export function TaekwondoView() {
           {filteredAnatomy.length > 0 && (
             <section aria-labelledby="tkd-technique-heading">
               <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                  id="tkd-technique-heading"
-                  className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl"
-                >
+                <h2 id="tkd-technique-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
                   Anatomy of a Kick
                 </h2>
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
@@ -280,10 +490,7 @@ export function TaekwondoView() {
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {filteredAnatomy.map((stage) => (
-                  <article
-                    key={stage.id}
-                    className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5"
-                  >
+                  <article key={stage.id} className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5">
                     <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.14em]">
                       <span className="font-semibold text-[#E11D74]">Phase {stage.index}</span>
                       <span className="text-[#64748B]">{stage.focus}</span>
@@ -291,9 +498,7 @@ export function TaekwondoView() {
                     <h3 className="font-display mt-2 text-xl font-bold uppercase text-[#2D1622] sm:text-2xl">
                       {stage.label} — {stage.headline}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                      {stage.detail}
-                    </p>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{stage.detail}</p>
                     <p className="mt-2.5 border-t border-[#E2E8F0] pt-2.5 font-mono-tech text-[10px] text-[#334155]">
                       Cue: {stage.cue}
                     </p>
@@ -307,10 +512,7 @@ export function TaekwondoView() {
           {filteredPrograms.length > 0 && (
             <section aria-labelledby="tkd-programs-heading">
               <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                  id="tkd-programs-heading"
-                  className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl"
-                >
+                <h2 id="tkd-programs-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
                   Training Programs
                 </h2>
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
@@ -321,10 +523,7 @@ export function TaekwondoView() {
                 {filteredPrograms.map((program) => {
                   const isOpen = expandedProgram === program.id;
                   return (
-                    <article
-                      key={program.id}
-                      className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white/95 shadow-sm"
-                    >
+                    <article key={program.id} className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-white/95 shadow-sm">
                       <button
                         type="button"
                         onClick={() => setExpandedProgram(isOpen ? null : program.id)}
@@ -338,30 +537,19 @@ export function TaekwondoView() {
                           <h3 className="font-display mt-1 text-xl font-bold uppercase text-[#2D1622] sm:text-2xl">
                             {program.title}
                           </h3>
-                          <p className="mt-1 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                            {program.summary}
-                          </p>
+                          <p className="mt-1 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{program.summary}</p>
                         </div>
                         <span className="mt-1 shrink-0 rounded-full border border-[#F472B6]/60 bg-[#FCE7F3] px-2.5 py-1 font-mono-tech text-[9px] font-semibold uppercase tracking-[0.12em] text-[#9D174D]">
                           {isOpen ? 'Less' : 'Details'}
                         </span>
                       </button>
-
                       {isOpen && (
                         <div className="border-t border-[#E2E8F0] bg-[#FFF5F8] p-4 sm:p-5">
-                          <p className="text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                            {program.overview}
-                          </p>
+                          <p className="text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{program.overview}</p>
                           <ul className="mt-3 space-y-1.5">
                             {program.whatYouLearn.map((item) => (
-                              <li
-                                key={item}
-                                className="flex items-start gap-2 text-xs text-[#2D1622] sm:text-sm"
-                              >
-                                <Check
-                                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D74]"
-                                  aria-hidden="true"
-                                />
+                              <li key={item} className="flex items-start gap-2 text-xs text-[#2D1622] sm:text-sm">
+                                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D74]" aria-hidden="true" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -382,10 +570,7 @@ export function TaekwondoView() {
           {(filteredFlow.length > 0 || showChecklist) && (
             <section aria-labelledby="tkd-flow-heading">
               <div className="mb-3 flex items-baseline justify-between">
-                <h2
-                  id="tkd-flow-heading"
-                  className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl"
-                >
+                <h2 id="tkd-flow-heading" className="font-display text-2xl font-bold uppercase text-[#2D1622] sm:text-3xl">
                   Evening Class Flow
                 </h2>
                 <span className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E11D74]">
@@ -396,10 +581,7 @@ export function TaekwondoView() {
               {filteredFlow.length > 0 && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {filteredFlow.map((item) => (
-                    <article
-                      key={item.step}
-                      className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5"
-                    >
+                    <article key={item.step} className="rounded-2xl border border-[#CBD5E1] bg-white/95 p-4 shadow-sm sm:p-5">
                       <div className="flex items-center justify-between gap-2 font-mono-tech text-[10px] uppercase tracking-[0.14em]">
                         <span className="font-semibold text-[#E11D74]">Step {item.step}</span>
                         <span className="inline-flex items-center gap-1 text-[#64748B]">
@@ -407,12 +589,8 @@ export function TaekwondoView() {
                           {item.duration}
                         </span>
                       </div>
-                      <h3 className="font-display mt-2 text-xl font-bold uppercase text-[#2D1622]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">
-                        {item.description}
-                      </p>
+                      <h3 className="font-display mt-2 text-xl font-bold uppercase text-[#2D1622]">{item.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#5C3B4D] sm:text-sm">{item.description}</p>
                     </article>
                   ))}
                 </div>
@@ -423,20 +601,43 @@ export function TaekwondoView() {
                   <p className="font-mono-tech text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E11D74]">
                     For New Students
                   </p>
-                  <h3 className="font-display mt-1 text-xl font-bold uppercase text-[#2D1622]">
-                    First-Day Checklist
-                  </h3>
+                  <h3 className="font-display mt-1 text-xl font-bold uppercase text-[#2D1622]">{t.checklistTitle}</h3>
                   <ul className="mt-3 space-y-2">
-                    {SITE_CONFIG.firstDayChecklist.map((tip) => (
+                    {CHECKLIST_ITEMS.map((tip, i) => (
                       <li key={tip} className="flex items-start gap-2.5 text-xs text-[#2D1622] sm:text-sm">
-                        <Check
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D74]"
-                          aria-hidden="true"
-                        />
-                        <span>{tip}</span>
+                        <button
+                          type="button"
+                          onClick={() => toggleFirstDayItem(i)}
+                          className={cn(
+                            'shrink-0 rounded border px-1.5 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-[0.1em] transition-all',
+                            firstDayChecked[i]
+                              ? 'border-[#E11D74] bg-[#E11D74] text-white'
+                              : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
+                          )}
+                          aria-pressed={firstDayChecked[i]}
+                        >
+                          {firstDayChecked[i] ? <Check className="w-3 h-3" aria-hidden="true" /> : null}
+                        </button>
+                        <span className={firstDayChecked[i] ? 'line-through text-[#94A3B8]' : ''}>{tip}</span>
                       </li>
                     ))}
                   </ul>
+                  {allFirstDayChecked && (
+                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#E11D74] bg-[#FCE7F3] p-4">
+                      <Volume2 className="w-5 h-5 text-[#BE123C]" />
+                      <div>
+                        <p className="font-display text-sm font-bold uppercase text-[#2D1622]">{t.checklistReady}</p>
+                        <p className="text-[10px] font-mono text-[#5C3B4D]">All first-day essentials checked off.</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={goToBooking}
+                        className="ml-auto shrink-0 rounded-full border border-[#E11D74] bg-[#E11D74] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F172A] hover:bg-[#BE185D] transition"
+                      >
+                        {t.checklistBookTrial}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </section>

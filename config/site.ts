@@ -45,6 +45,15 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface ReviewItem {
+  id: string;
+  author: string;
+  role: string;
+  rating: number;
+  text: string;
+  date?: string;
+}
+
 export interface DaySchedule {
   day: string;
   short: string;
@@ -466,6 +475,32 @@ export const SITE_CONFIG = {
       detail: 'Structured progression designed for first-time learners and athletes.',
     },
   ] satisfies HighlightStat[],
+  reviews: [
+    {
+      id: 'review-1',
+      author: 'Parent / Student Name',
+      role: 'Parent · Kids Batch',
+      rating: 5,
+      text: 'Paste your real Google Maps review here. Share how Yoddha Taekwondo Academy helped your child grow in confidence, focus, and discipline.',
+      date: '2026',
+    },
+    {
+      id: 'review-2',
+      author: 'Parent / Student Name',
+      role: 'Student · Evening Batch',
+      rating: 5,
+      text: 'Paste your real Google Maps review here. Share your experience training at Polo Field Indoor Hall — the coaching, the belt progression, and the evening community.',
+      date: '2026',
+    },
+    {
+      id: 'review-3',
+      author: 'Parent / Student Name',
+      role: 'Parent · Teens Batch',
+      rating: 5,
+      text: 'Paste your real Google Maps review here. Tell other parents and students in Darbhanga what makes Yoddha Taekwondo Academy stand out.',
+      date: '2026',
+    },
+  ] satisfies ReviewItem[],
   tenets: [
     {
       index: '01',
@@ -635,6 +670,12 @@ export const SITE_CONFIG = {
       focus: 'Re-chamber',
       cue: 'Snap back to chamber · Eyes on target · Land balanced',
     },
+  ],
+  notices: [
+    "New Beginners Batch Open (Ages 3+)",
+    "Free Trial Session Available Mon–Sat",
+    "Evening Timings: 4:00 PM – 6:30 PM IST",
+    "Sunday Closed · Polo Field Indoor Hall, Laheriasarai",
   ],
 } as const;
 

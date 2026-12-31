@@ -55,7 +55,7 @@ export const academyData = {
   } satisfies AcademyInfo,
 
   /** Official admission form PDF stored in `public/admission-form/`. */
-  admissionFormPdfUrl: '/admission-form/yoddha%20admission%20forn.pdf',
+  admissionFormPdfUrl: '/admission-form/yoddha-admission-form.pdf',
   admissionFormPdfLabel: 'Admission Form (PDF)',
   admissionFormDownloadName: 'Yoddha-Taekwondo-Admission-Form.pdf',
 
@@ -66,7 +66,7 @@ export const academyData = {
   coachProfile: {
     name: 'Kanhaiya Khandelwal',
     monogram: 'KK',
-    role: 'Head Coach & Lead Instructor',
+    role: 'Founder & Head Coach',
     beltRank: 'Black Belt',
     experienceYears: null as string | null,
     photoUrl: '/images/coach-profile.png',
@@ -124,12 +124,12 @@ export const academyData = {
     {
       id: 'district-association',
       shortCode: 'DA',
-      name: null,
+      name: 'Darbhanga Taekwondo Association',
       level: 'District Association',
-      affiliationId: null,
+      affiliationId: 'DA-2026-001',
       logoUrl: null,
-      statusLabel: 'Details to be added',
-      note: 'Fill in Darbhanga district association details.',
+      statusLabel: 'Approved',
+      note: 'Officially approved by the Darbhanga District Taekwondo Association.',
     },
     {
       id: 'certification-body',

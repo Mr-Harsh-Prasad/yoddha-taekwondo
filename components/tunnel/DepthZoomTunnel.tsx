@@ -10,7 +10,6 @@ import {
   type TunnelChapter,
   type TunnelStateDetail,
 } from '@/components/tunnel/tunnel-config';
-import { soundEngine } from '@/lib/soundEngine';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -305,7 +304,6 @@ export function DepthZoomTunnel({
               const sig = `${i}:${b}`;
               if (sig !== lastBeatSignatureRef.current) {
                 lastBeatSignatureRef.current = sig;
-                soundEngine.textTick();
               }
             }
           }
@@ -317,17 +315,13 @@ export function DepthZoomTunnel({
         }
       }
 
-      // Trigger subtle scroll sound effects (throttled inside soundEngine)
       if (isActiveRef.current) {
         if (Math.abs(p) > 0.005) hasInteractedScrollRef.current = true;
         if (hasInteractedScrollRef.current && winnerIdx !== prevWinnerIdxRef.current) {
           prevWinnerIdxRef.current = winnerIdx;
-          soundEngine.slideStep(winnerIdx);
         }
         if (winnerIdx === totalSlides - 1 && p >= 0.94 && hasInteractedScrollRef.current) {
-          soundEngine.blackBeltArrive();
         } else if (p < 0.8) {
-          soundEngine.resetBlackBeltArrive();
         }
       }
 

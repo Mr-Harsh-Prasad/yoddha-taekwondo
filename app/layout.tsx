@@ -3,6 +3,7 @@ import { DM_Sans, JetBrains_Mono, Oswald } from 'next/font/google';
 import './globals.css';
 import { SITE_CONFIG } from '@/config/site';
 import AcademyJsonLd from '@/components/seo/AcademyJsonLd';
+import { LanguageProvider } from '@/components/providers/LanguageProvider';
 import { AppTabShell } from '@/components/shell/AppTabShell';
 
 const oswald = Oswald({
@@ -91,8 +92,10 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <AcademyJsonLd />
-        <AppTabShell />
-        {children}
+        <LanguageProvider>
+          <AppTabShell />
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

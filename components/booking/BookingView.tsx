@@ -1,15 +1,40 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight, Download, Eye, EyeOff, FileText } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  MapPin,
+  Phone,
+  Send,
+  Shield,
+} from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
 import { academyData } from '@/config/academyData';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+import { DICTIONARY } from '@/config/translations';
 import BookingForm from '@/components/booking/BookingForm';
 import { FAQ } from '@/components/sections/FAQ';
 import { Footer } from '@/components/sections/Footer';
 
+const WHATSAPP_LINK =
+  'https://wa.me/917700839835?text=' +
+  encodeURIComponent(
+    'Hello Yoddha Taekwondo Academy, I would like to inquire about a free trial session.'
+  );
+
+const MAPS_LINK =
+  'https://www.google.com/maps/search/?api=1&query=' +
+  encodeURIComponent(
+    'Polo Field Indoor Hall, PWD Colony, Laheriasarai, Darbhanga, Bihar 846001'
+  );
+
 export function BookingView() {
   const whatsappConfigured = Boolean(SITE_CONFIG.whatsappNumber);
+  const whatsappNumber = SITE_CONFIG.whatsappNumber || '+917700839835';
   const {
     admissionFormPdfUrl,
     admissionFormPdfLabel,
@@ -18,9 +43,112 @@ export function BookingView() {
     brochurePdfLabel,
   } = academyData;
   const [showPreview, setShowPreview] = useState(true);
+  const { lang } = useLanguage();
+  const t = DICTIONARY[lang];
 
   return (
     <div className="min-h-full bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#2D1622]">
+      {/* Sticky Mobile Quick-Action Bar */}
+      <div className="fixed top-4 left-4 right-4 z-[100] flex flex-col gap-2 sm:flex-row sm:justify-end px-4 pointer-events-none">
+        <div className="pointer-events-auto flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <a
+            href={WHATSAPP_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[#E11D74] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg hover:bg-[#BE185D] transition-colors"
+          >
+            <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">{t.commonWhatsApp}</span>
+          </a>
+          <a
+            href={MAPS_LINK}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors"
+          >
+            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">{t.commonDirections}</span>
+          </a>
+          <a
+            href={admissionFormPdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">{t.commonAdmissionForm}</span>
+          </a>
+        </div>
+      </div>
+
+      {/* Fee & Gear Transparency Strip */}
+      <section
+        className="mx-auto max-w-[920px] px-6 pb-12 sm:px-10 lg:px-16"
+      >
+        <div
+          className="overflow-hidden rounded-2xl border border-[#CBD5E1] bg-[#FDF8F3] shadow-sm p-6 sm:p-8"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <Shield className="w-5 h-5 text-[#E11D74]" />
+            <h3
+              className="font-display text-xl font-bold uppercase text-[#2D1622]"
+            >
+              Fee & Gear Transparency
+            </h3>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              className="rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-5"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-full bg-[#E11D74]/10 flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-[#E11D74]">$</span>
+                </div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2D1622]">
+                  Trial Session
+                </span>
+              </div>
+              <p className="text-sm text-[#5C3B4D] leading-relaxed">
+                Free trial class — walk in during evening batch hours or book
+                via WhatsApp.
+              </p>
+            </div>
+            <div
+              className="rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-5"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-full bg-[#E11D74]/10 flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-[#E11D74]">₹</span>
+                </div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2D1622]">
+                  Monthly Fee
+                </span>
+              </div>
+              <p className="text-sm text-[#5C3B4D] leading-relaxed">
+                Affordable monthly batches for all age groups. Visit Polo Field
+                Indoor Hall for current rate card.
+              </p>
+            </div>
+            <div
+              className="rounded-xl border border-[#CBD5E1] bg-white p-4 sm:p-5"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-full bg-[#E11D74]/10 flex items-center justify-center">
+                  <span className="text-[10px] font-bold text-[#E11D74]">🥋</span>
+                </div>
+                <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#2D1622]">
+                  Gear & Uniform
+                </span>
+              </div>
+              <p className="text-sm text-[#5C3B4D] leading-relaxed">
+                Dobok and protective gear available at the hall. Bring
+                comfortable athletic wear for your first session.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <BookingForm whatsappConfigured={whatsappConfigured} />
 
       {/* Admission Form PDF Section */}

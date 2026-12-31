@@ -1,25 +1,27 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, CalendarCheck, Flame, VolumeX } from 'lucide-react';
+import { BookOpen, CalendarCheck, Flame, Globe } from 'lucide-react';
 import { SITE_CONFIG } from '@/config/site';
-import { DepthZoomTunnel } from '@/components/tunnel/DepthZoomTunnel';
-import { TUNNEL_CHAPTERS, TUNNEL_STATE_EVENT, type TunnelStateDetail } from '@/components/tunnel/tunnel-config';
-import { Hero } from '@/components/sections/Hero';
-import {
-  AboutSlide,
-  AffiliationsSlide,
-  CoachSlide,
-  CtaSlide,
-  PhotosSlide,
-  ReviewsLocationSlide,
-} from '@/components/home/HomeSlides';
-import { TaekwondoView } from '@/components/taekwondo/TaekwondoView';
-import { BookingView } from '@/components/booking/BookingView';
+import { useLanguage } from '@/components/providers/LanguageProvider';
+const YoddhaScrollView = dynamic(
+  () => import('@/components/home/YoddhaScrollView'),
+  { ssr: false }
+);
+const TaekwondoView = dynamic(
+  () => import('@/components/taekwondo/TaekwondoView').then((mod) => mod.TaekwondoView),
+  { ssr: false }
+);
+const BookingView = dynamic(
+  () => import('@/components/booking/BookingView').then((mod) => mod.BookingView),
+  { ssr: false }
+);
+import YoddhaIntro from '@/components/opening/YoddhaIntro';
 import { Snowfall } from '@/components/effects/Snowfall';
-import { soundEngine } from '@/lib/soundEngine';
 import { cn } from '@/lib/utils';
+import { DICTIONARY } from '@/config/translations';
 
 export type TabKey = 'taekwondo' | 'home' | 'booking';
 
@@ -84,8 +86,8 @@ export function AppTabShell() {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<TabKey>(() => pathToTab(pathname));
   const [inputFocused, setInputFocused] = useState(false);
-  const [soundOn, setSoundOn] = useState(true);
-  const [homeIsLight, setHomeIsLight] = useState(true);
+
+  const { lang, toggleLang } = useLanguage();
 
   const homeScrollRef = useRef<HTMLDivElement | null>(null);
   const taekwondoScrollRef = useRef<HTMLDivElement | null>(null);
@@ -102,7 +104,6 @@ export function AppTabShell() {
     (next: TabKey, pushHistory = true) => {
       setActiveTab((prev) => {
         if (prev === next) return prev;
-        soundEngine.tabSwitch();
         return next;
       });
 
@@ -140,42 +141,6 @@ export function AppTabShell() {
     setPrevPathname(pathname);
     setActiveTab(pathToTab(pathname));
   }
-
-  // Initialize Web Audio micro-sound engine + subscribe to toggle state
-  useEffect(() => {
-    soundEngine.init();
-    const syncState = (enabled: boolean) => setSoundOn(enabled);
-    const unsub = soundEngine.subscribe(syncState);
-    const initTimer = window.setTimeout(() => {
-      setSoundOn(soundEngine.isEnabled());
-    }, 0);
-
-    const onTunnelState = (e: Event) => {
-      const detail = (e as CustomEvent<TunnelStateDetail>).detail;
-      if (!detail) return;
-      setHomeIsLight(detail.theme === 'light');
-    };
-    window.addEventListener(TUNNEL_STATE_EVENT, onTunnelState);
-
-    // Lightweight delegated uiTap for buttons, IG links, FAQs, modal triggers & filter chips
-    const onClickTap = (e: MouseEvent) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-      if (target.closest('[data-sound-toggle="true"]')) return;
-      if (target.closest('[data-tab-nav="true"]')) return;
-      if (target.closest('button, a, [role="tab"], [role="button"]')) {
-        soundEngine.uiTap();
-      }
-    };
-    document.addEventListener('click', onClickTap, { passive: true });
-
-    return () => {
-      window.clearTimeout(initTimer);
-      unsub();
-      window.removeEventListener(TUNNEL_STATE_EVENT, onTunnelState);
-      document.removeEventListener('click', onClickTap);
-    };
-  }, []);
 
   // Hide floating island when any input is focused (mobile Android keyboard)
   useEffect(() => {
@@ -240,22 +205,14 @@ export function AppTabShell() {
 
   const activeIndex = TAB_ORDER.indexOf(activeTab);
 
-  const homeSlides = [
-    <Hero
-      key="hero"
-      onOpenBooking={() => navigateTab('booking')}
-      onOpenTaekwondo={() => navigateTab('taekwondo')}
-    />,
-    <AboutSlide key="about" />,
-    <CoachSlide key="coach" />,
-    <AffiliationsSlide key="affiliations" />,
-    <ReviewsLocationSlide key="reviews" />,
-    <PhotosSlide key="gallery" />,
-    <CtaSlide
-      key="cta"
-      onNavigateTab={(path) => navigateTab(path === '/booking' ? 'booking' : 'taekwondo')}
-    />,
-  ];
+  // Maps YoddhaScrollView path strings to TabKey for the 3-tab shell
+  const handleYoddhaNavigate = useCallback(
+    (path: '/' | '/taekwondo' | '/booking') => {
+      const tab = path === '/' ? 'home' : path === '/taekwondo' ? 'taekwondo' : 'booking';
+      navigateTab(tab);
+    },
+    [navigateTab]
+  );
 
   return (
     <div
@@ -286,7 +243,7 @@ export function AppTabShell() {
           </div>
         </section>
 
-        {/* Tab 1 (Center, Default): / — Infinite Depth-Zoom Tunnel (6 slides) */}
+        {/* Tab 1 (Center, Default): / — Kinetic Editorial Vertical Scroll (YoddhaScrollView) */}
         <section
           ref={homeScrollRef}
           aria-label="Yoddha Taekwondo Academy Home"
@@ -296,12 +253,9 @@ export function AppTabShell() {
             activeTab === 'home' ? 'pointer-events-auto' : 'pointer-events-none'
           )}
         >
-          <DepthZoomTunnel
-            slides={homeSlides}
-            chapters={TUNNEL_CHAPTERS}
-            stepSvh={82}
+          <YoddhaScrollView
             scrollerRef={homeScrollRef}
-            isActive={activeTab === 'home'}
+            onNavigateTab={handleYoddhaNavigate}
           />
         </section>
 
@@ -322,51 +276,30 @@ export function AppTabShell() {
         </section>
       </div>
 
-      {/* Upper-left Compact Sound On/Off Toggle */}
+      {/* Opening preloader (plays once per session) */}
+      <YoddhaIntro />
+
+      {/* Upper-right Compact Language Toggle (EN | हिं) */}
       <button
         type="button"
-        data-sound-toggle="true"
+        data-lang-toggle="true"
         data-no-tab-swipe="true"
         onClick={() => {
-          const next = soundEngine.toggle();
-          setSoundOn(next);
+          toggleLang();
         }}
-        aria-label={soundOn ? 'Mute sound effects' : 'Enable sound effects'}
-        aria-pressed={soundOn}
+        aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
         className={cn(
-          'fixed left-3.5 top-3.5 z-[115] inline-flex h-8 items-center gap-2 rounded-full border px-3 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm transition-colors duration-200',
+          'fixed right-4 top-4 z-40 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm transition-colors duration-200 pr-4',
           activeTab === 'home'
-            ? homeIsLight
-              ? 'border-[#0F172A]/18 bg-white/75 text-[#0F172A]'
-              : 'border-white/20 bg-[#09090B]/60 text-[#FAFAFA]'
+            ? 'border-[#0F172A]/18 bg-white/75 text-[#0F172A]'
             : 'border-[#E2E8F0] bg-[#FDF8F3]/90 text-[#881337] shadow-sm'
         )}
       >
-        {soundOn ? (
-          <span aria-hidden="true" className="inline-flex h-3 items-end gap-[2px]">
-            <span
-              className={cn(
-                'sound-bar block h-2.5 w-[2px] rounded-full',
-                activeTab === 'home' && !homeIsLight ? 'bg-[#EAB308]' : 'bg-[#E11D74]'
-              )}
-            />
-            <span
-              className={cn(
-                'sound-bar block h-3 w-[2px] rounded-full',
-                activeTab === 'home' && !homeIsLight ? 'bg-[#EAB308]' : 'bg-[#E11D74]'
-              )}
-            />
-            <span
-              className={cn(
-                'sound-bar block h-2 w-[2px] rounded-full',
-                activeTab === 'home' && !homeIsLight ? 'bg-[#EAB308]' : 'bg-[#E11D74]'
-              )}
-            />
-          </span>
-        ) : (
-          <VolumeX className="h-3.5 w-3.5 opacity-65" aria-hidden="true" />
-        )}
-        <span>{soundOn ? 'Sound' : 'Muted'}</span>
+        <Globe className="h-3 w-3" aria-hidden="true" />
+        <span className="hidden sm:inline">
+          {lang === 'en' ? 'EN | हिं' : 'हिं | EN'}
+        </span>
+        <span className="sm:hidden">{lang === 'en' ? 'EN' : 'हिं'}</span>
       </button>
 
       {/* Bottom Center Floating Island */}
@@ -406,7 +339,7 @@ export function AppTabShell() {
                 )}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{meta.label}</span>
+                <span>{lang === 'hi' ? (tab === 'taekwondo' ? 'ताइक्वांडो' : tab === 'home' ? 'योद्धा' : 'बुकिंग') : meta.label}</span>
               </button>
             );
           })}
