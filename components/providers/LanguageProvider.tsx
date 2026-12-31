@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 
 export type Lang = 'en' | 'hi';
 
@@ -37,6 +37,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
     setLangState(next);
   }, []);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+      document.documentElement.dataset.lang = lang;
+    }
+  }, [lang]);
 
   const toggleLang = useCallback(() => {
     setLang((lang === 'en' ? 'hi' : 'en'));

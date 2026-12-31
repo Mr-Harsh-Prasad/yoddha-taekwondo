@@ -47,36 +47,40 @@ export function BookingView() {
   const t = DICTIONARY[lang];
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] pb-[calc(96px+env(safe-area-inset-bottom))] text-[#2D1622]">
-      {/* Sticky Mobile Quick-Action Bar */}
-      <div className="fixed top-4 left-4 right-4 z-[100] flex flex-col gap-2 sm:flex-row sm:justify-end px-4 pointer-events-none">
-        <div className="pointer-events-auto flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+    <div className="min-h-full overflow-x-clip bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] pb-[calc(6rem+env(safe-area-inset-bottom))] text-[#2D1622]">
+      {/* Mobile-friendly Quick-Action Row (kept cleanly below the fixed EN | हिं toggle) */}
+      <div className="mx-auto max-w-[920px] px-5 pt-[4.5rem] pb-6 sm:px-10 sm:pt-16 lg:px-16">
+        <div
+          data-carousel="true"
+          data-no-tab-swipe="true"
+          className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto snap-x snap-mandatory px-1 pb-1 [-webkit-overflow-scrolling:touch] sm:flex-wrap sm:overflow-visible"
+        >
           <a
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#E11D74] px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg hover:bg-[#BE185D] transition-colors"
+            className="snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E11D74] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#BE185D] transition-colors sm:px-5 sm:text-sm"
           >
-            <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.commonWhatsApp}</span>
+            <Send className="w-4 h-4 shrink-0" />
+            <span>{t.commonWhatsApp}</span>
           </a>
           <a
             href={MAPS_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors"
+            className="snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors sm:px-5 sm:text-sm"
           >
-            <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.commonDirections}</span>
+            <MapPin className="w-4 h-4 shrink-0" />
+            <span>{t.commonDirections}</span>
           </a>
           <a
             href={admissionFormPdfUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors"
+            className="snap-start shrink-0 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-bold text-[#2D1622] shadow-sm hover:bg-[#F8FAFC] transition-colors sm:px-5 sm:text-sm"
           >
-            <FileText className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.commonAdmissionForm}</span>
+            <FileText className="w-4 h-4 shrink-0" />
+            <span>{t.commonAdmissionForm}</span>
           </a>
         </div>
       </div>
@@ -184,7 +188,7 @@ export function BookingView() {
                 href={admissionFormPdfUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#E11D74] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#BE185D] sm:flex-none"
+                className="inline-flex min-h-[44px] h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-[#E11D74] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#BE185D] sm:flex-none"
               >
                 Open PDF
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -192,7 +196,7 @@ export function BookingView() {
               <a
                 href={admissionFormPdfUrl}
                 download={admissionFormDownloadName}
-                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FDF8F3] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2D1622] transition-colors hover:border-[#E11D74] hover:text-[#E11D74] sm:flex-none"
+                className="inline-flex min-h-[44px] h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-[#FDF8F3] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-[#2D1622] transition-colors hover:border-[#E11D74] hover:text-[#E11D74] sm:flex-none"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 Download
@@ -200,7 +204,7 @@ export function BookingView() {
               <button
                 type="button"
                 onClick={() => setShowPreview((prev) => !prev)}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5C3B4D] transition-colors hover:border-[#E11D74] hover:text-[#E11D74]"
+                className="inline-flex min-h-[44px] h-11 items-center justify-center gap-1.5 rounded-full border border-[#CBD5E1] bg-white px-4 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5C3B4D] transition-colors hover:border-[#E11D74] hover:text-[#E11D74]"
               >
                 {showPreview ? (
                   <>

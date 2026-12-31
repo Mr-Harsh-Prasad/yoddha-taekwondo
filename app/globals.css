@@ -196,6 +196,17 @@ html[data-scroll-lock="true"] {
   scrollbar-width: none;
 }
 
+/* ---------- Smooth momentum touch scrolling for carousels ---------- */
+[data-carousel] {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+/* ---------- Devanagari (Hindi) matra breathing room ---------- */
+:root[data-lang="hi"] .font-display {
+  line-height: 1.25;
+}
+
 /* ---------- Winter Snowfall (pure GPU transform/opacity) ---------- */
 @keyframes snowfallFall {
   0% {

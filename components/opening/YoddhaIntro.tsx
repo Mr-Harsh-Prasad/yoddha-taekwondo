@@ -110,7 +110,7 @@ export default function YoddhaIntro() {
     <div
       onClick={dismiss}
       aria-label="Loading Yoddha Taekwondo Academy"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#151422] px-4 select-none cursor-pointer overflow-hidden transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#151422] px-3 sm:px-4 select-none cursor-pointer overflow-hidden transition-all duration-500 ease-out ${
         phase === "exit"
           ? "opacity-0 scale-105 pointer-events-none"
           : "opacity-100 scale-100"
@@ -161,9 +161,9 @@ export default function YoddhaIntro() {
 
       {/* Split-flap tile row */}
       <div
-        className={`relative z-10 flex items-center justify-center gap-1.5 sm:gap-2.5 transition-transform duration-500 ${
+        className={`relative z-10 flex w-full max-w-full flex-nowrap items-center justify-center gap-1 sm:gap-2.5 transition-transform duration-500 ${
           phase === "tkd" && lockedCount === WORD_1.length
-            ? "scale-105"
+            ? "scale-[1.03] sm:scale-105"
             : "scale-100"
         }`}
       >
@@ -173,15 +173,15 @@ export default function YoddhaIntro() {
           return (
             <div
               key={`${phase}-${idx}`}
-              className={`relative flex items-center justify-center rounded-lg border font-display font-bold uppercase transition-all duration-200 overflow-hidden
+              className={`relative flex shrink-0 items-center justify-center rounded-md sm:rounded-lg border font-display font-bold uppercase transition-all duration-200 overflow-hidden
                 ${
                   isYoddha
                     ? "h-14 w-11 sm:h-20 sm:w-16 text-3xl sm:text-5xl border-[#EAB308]/70 bg-[#1F1D33] text-[#FACC15]"
-                    : "h-12 w-8 sm:h-18 sm:w-14 text-2xl sm:text-4xl border-white/20 bg-[#232138] text-[#FBF9F2]"
+                    : "h-11 w-[31px] min-[400px]:w-8 sm:h-18 sm:w-14 text-xl min-[400px]:text-2xl sm:text-4xl border-white/20 bg-[#232138] text-[#FBF9F2]"
                 }
                 ${
                   isLocked
-                    ? "scale-110 shadow-[0_0_24px_rgba(234,179,8,0.28)]"
+                    ? "scale-105 shadow-[0_0_24px_rgba(234,179,8,0.28)]"
                     : "opacity-80 scale-95"
                 }
               `}

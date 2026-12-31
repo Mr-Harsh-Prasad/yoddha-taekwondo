@@ -64,11 +64,26 @@ function pathToTab(pathname: string | null): TabKey {
 
 function isSwipeBlockedTarget(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  return Boolean(
+  if (
     target.closest(
-      'input, textarea, select, button, a, label, iframe, [contenteditable="true"], [role="dialog"], [data-no-tab-swipe], [data-map]'
+      'input, textarea, select, button, a, label, iframe, [contenteditable="true"], [role="dialog"], [data-no-tab-swipe], [data-carousel], [data-map]'
     )
-  );
+  ) {
+    return true;
+  }
+
+  let el: Element | null = target;
+  while (el) {
+    if (el instanceof HTMLElement && el.scrollWidth > el.clientWidth + 1) {
+      const overflowX = window.getComputedStyle(el).overflowX;
+      if (overflowX === 'auto' || overflowX === 'scroll') {
+        return true;
+      }
+    }
+    el = el.parentElement;
+  }
+
+  return false;
 }
 
 function isInputElement(target: EventTarget | null): boolean {
@@ -289,17 +304,18 @@ export function AppTabShell() {
         }}
         aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
         className={cn(
-          'fixed right-4 top-4 z-40 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm transition-colors duration-200 pr-4',
+          'fixed right-3 top-3 z-40 inline-flex min-h-[44px] h-11 items-center gap-1.5 rounded-full border px-3 font-mono-tech text-[11px] font-semibold uppercase tracking-[0.12em] backdrop-blur-sm transition-colors duration-200 sm:right-4 sm:top-4',
+          lang === 'hi' ? 'py-1 leading-normal' : 'leading-none',
           activeTab === 'home'
-            ? 'border-[#0F172A]/18 bg-white/75 text-[#0F172A]'
-            : 'border-[#E2E8F0] bg-[#FDF8F3]/90 text-[#881337] shadow-sm'
+            ? 'border-[#0F172A]/18 bg-white/85 text-[#0F172A] shadow-sm'
+            : 'border-[#E2E8F0] bg-[#FDF8F3]/95 text-[#881337] shadow-sm'
         )}
       >
-        <Globe className="h-3 w-3" aria-hidden="true" />
+        <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span className="hidden sm:inline">
           {lang === 'en' ? 'EN | हिं' : 'हिं | EN'}
         </span>
-        <span className="sm:hidden">{lang === 'en' ? 'EN' : 'हिं'}</span>
+        <span className="sm:hidden">{lang === 'en' ? 'EN | हिं' : 'हिं | EN'}</span>
       </button>
 
       {/* Bottom Center Floating Island */}
@@ -332,7 +348,8 @@ export function AppTabShell() {
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => navigateTab(tab)}
                 className={cn(
-                  'inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors sm:px-4 sm:text-[11px]',
+                  'inline-flex min-h-[44px] h-11 items-center gap-1.5 rounded-full px-3.5 font-mono-tech text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors sm:px-4 sm:text-[11px]',
+                  lang === 'hi' ? 'py-1 leading-normal' : 'leading-none',
                   isActive
                     ? 'bg-[#A99BEA] text-[#151422]'
                     : 'text-[#BDB9D2] hover:bg-[#FBF9F2]/8 hover:text-[#FBF9F2]'

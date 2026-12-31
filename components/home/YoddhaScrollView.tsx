@@ -184,28 +184,29 @@ export default function YoddhaScrollView({
   const isOpen = batchStatus?.isOpen ?? false;
 
   return (
-    <div ref={rootRef} className="w-full overflow-x-hidden pb-28">
+    <div ref={rootRef} className="w-full overflow-x-clip pb-[calc(6rem+env(safe-area-inset-bottom))]">
       {/* 01 — WHITE BELT HERO */}
-      <section className="relative min-h-[88svh] bg-[#F5F3EE] text-[#0F172A] px-5 pt-10 pb-14 flex flex-col justify-between overflow-hidden">
+      <section className="relative min-h-[88svh] bg-[#F5F3EE] text-[#0F172A] px-5 pt-[4.5rem] pb-14 flex flex-col justify-between overflow-x-clip overflow-y-hidden sm:pt-12">
         {/* Coach cutout in background — right aligned, subtle on mobile */}
-        <div className="pointer-events-none absolute right-0 top-24 h-[70vh] w-auto max-w-none opacity-[0.35] sm:opacity-[0.55]">
+        <div className="pointer-events-none absolute right-0 bottom-0 h-[62svh] sm:h-[74svh] w-auto max-w-none opacity-[0.35] sm:opacity-[0.55]">
           <img
             src="/images/hero.png"
             alt="Yoddha Taekwondo Academy coach cutout"
-            className="h-full w-auto object-contain object-bottom select-none"
+            loading="eager"
+            className="h-full w-auto max-w-none object-contain object-bottom scale-[1.06] origin-bottom select-none"
           />
         </div>
-        <div className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-3 z-10 relative">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/80 px-3.5 py-1.5 text-xs font-mono font-semibold uppercase tracking-wider">
+        <div className="max-w-6xl mx-auto w-full flex flex-wrap items-center justify-between gap-2.5 z-10 relative sm:pr-28">
+          <div className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0F172A]/15 bg-white/85 px-3.5 py-1.5 text-xs font-mono font-semibold uppercase tracking-wider">
             <span
-              className={`h-2 w-2 rounded-full ${isOpen ? "bg-emerald-500 animate-pulse" : "bg-[#DC2626]"
+              className={`h-2 w-2 shrink-0 rounded-full ${isOpen ? "bg-emerald-500 animate-pulse" : "bg-[#DC2626]"
                 }`}
             />
-            {badgeText}
+            <span className={lang === "hi" ? "leading-normal py-0.5" : ""}>{badgeText}</span>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0F172A] text-[#F5F3EE] px-3.5 py-1.5 text-xs font-mono">
-            <Star className="w-3.5 h-3.5 fill-[#D4A017] text-[#D4A017]" />
-            <span>{t.heroReviews}</span>
+          <div className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[#0F172A] text-[#F5F3EE] px-3.5 py-1.5 text-xs font-mono">
+            <Star className="w-3.5 h-3.5 shrink-0 fill-[#D4A017] text-[#D4A017]" />
+            <span className={lang === "hi" ? "leading-normal py-0.5" : ""}>{t.heroReviews}</span>
           </div>
         </div>
 
@@ -214,14 +215,14 @@ export default function YoddhaScrollView({
             <p className="hero-left text-xs font-mono uppercase tracking-[0.25em] text-[#DC2626] font-bold mb-3">
               Yoddha Taekwondo Academy
             </p>
-            <h1 className="font-display font-bold uppercase leading-[0.88] tracking-tight">
-              <span className="hero-left block text-[clamp(3.2rem,11vw,6.8rem)]">
+            <h1 className={`font-display font-bold uppercase tracking-tight ${lang === "hi" ? "leading-normal" : "leading-[0.88]"}`}>
+              <span className={`hero-left block text-[clamp(3.2rem,11vw,6.8rem)] ${lang === "hi" ? "py-1" : ""}`}>
                 {t.heroHeadline1}
               </span>
-              <span className="hero-right block text-[clamp(3.2rem,11vw,6.8rem)] text-[#DC2626] lg:pl-12">
+              <span className={`hero-right block text-[clamp(3.2rem,11vw,6.8rem)] text-[#DC2626] lg:pl-12 ${lang === "hi" ? "py-1" : ""}`}>
                 {t.heroHeadline2}
               </span>
-              <span className="hero-left block text-[clamp(2.4rem,8vw,4.8rem)] text-[#0F172A]/90">
+              <span className={`hero-left block text-[clamp(2.4rem,8vw,4.8rem)] text-[#0F172A]/90 ${lang === "hi" ? "py-1" : ""}`}>
                 {t.heroHeadline3}
               </span>
             </h1>
@@ -231,19 +232,19 @@ export default function YoddhaScrollView({
             <div className="hero-left pt-5 flex flex-wrap gap-3">
               <button
                 onClick={() => go("/booking")}
-                className="inline-flex items-center gap-2 rounded-full bg-[#DC2626] text-white px-6 py-3 text-sm font-semibold shadow-lg hover:bg-[#B91C1C] transition"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#DC2626] text-white px-6 py-3 text-sm font-semibold shadow-lg hover:bg-[#B91C1C] transition"
               >
-                <CalendarCheck className="w-4 h-4" />
-                {t.heroCtaTrial}
+                <CalendarCheck className="w-4 h-4 shrink-0" />
+                <span className={lang === "hi" ? "leading-normal py-0.5" : ""}>{t.heroCtaTrial}</span>
               </button>
               <a
                 href={WHATSAPP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#0F172A]/20 bg-white text-[#0F172A] px-5 py-3 text-sm font-semibold hover:bg-[#0F172A]/5 transition"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#0F172A]/20 bg-white text-[#0F172A] px-5 py-3 text-sm font-semibold hover:bg-[#0F172A]/5 transition"
               >
-                <MessageCircle className="w-4 h-4 text-emerald-600" />
-                {t.heroCtaWhatsApp}
+                <MessageCircle className="w-4 h-4 shrink-0 text-emerald-600" />
+                <span className={lang === "hi" ? "leading-normal py-0.5" : ""}>{t.heroCtaWhatsApp}</span>
               </a>
             </div>
           </div>
@@ -271,7 +272,7 @@ export default function YoddhaScrollView({
       </section>
 
         {/* Notice Ticker — Achievement & Notice Board */}
-        <section className="relative bg-[#151422] text-[#FBF9F2] px-5 py-4 overflow-hidden">
+        <section className="relative bg-[#151422] text-[#FBF9F2] px-5 py-4 overflow-x-clip">
           <div
             className="flex items-center gap-6 overflow-hidden whitespace-nowrap animate-marquee-left sm:animate-marquee-left"
             data-no-tab-swipe="true"
@@ -310,7 +311,7 @@ export default function YoddhaScrollView({
         {/* 02 — YELLOW BELT ABOUT & STATS */}
       <section
         data-belt-section
-        className="relative bg-[#FACC15] text-[#0F172A] px-5 py-16"
+        className="relative overflow-x-clip bg-[#FACC15] text-[#0F172A] px-5 py-16"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#1D4ED8]" />
         <div className="max-w-6xl mx-auto">
@@ -359,16 +360,18 @@ export default function YoddhaScrollView({
       {/* 03 — GREEN BELT COACH SPOTLIGHT (Editorial Upgrade) */}
       <section
         data-belt-section
-        className="relative bg-[#065F46] text-[#FEFCE8] px-5 py-20"
+        className="relative overflow-x-clip bg-[#065F46] text-[#FEFCE8] px-5 py-20"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#B45309]" />
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 slide-left">
-            <div className="relative h-[340px] sm:h-[420px] flex items-end justify-center overflow-hidden rounded-3xl border-2 border-[#B45309] shadow-2xl bg-gradient-to-b from-[#043927] to-[#065F46]">
+            <div className="relative h-[360px] sm:h-[440px] flex items-end justify-center overflow-hidden rounded-3xl border-2 border-[#B45309] shadow-2xl bg-gradient-to-b from-[#043927] to-[#065F46]">
               <img
                 src="/images/coach-profile.png"
                 alt="Coach Kanhaiya Khandelwal"
-                className="h-full w-auto max-w-none object-contain object-bottom scale-105 origin-bottom"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-contain object-bottom scale-[1.12] origin-bottom"
               />
             </div>
           </div>
@@ -428,7 +431,7 @@ export default function YoddhaScrollView({
             <div className="slide-right flex flex-wrap gap-3 pt-2">
               <button
                 onClick={() => setBioOpen(true)}
-                className="rounded-full bg-[#FEFCE8] text-[#065F46] px-5 py-2.5 text-sm font-semibold hover:bg-white transition"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#FEFCE8] text-[#065F46] px-5 py-2.5 text-sm font-semibold hover:bg-white transition"
               >
                 Read Full Bio
               </button>
@@ -436,9 +439,9 @@ export default function YoddhaScrollView({
                 href="https://www.instagram.com/kanhaiya_tkd_03/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:bg-white/10 transition"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:bg-white/10 transition"
               >
-                <Instagram className="w-4 h-4" />
+                <Instagram className="w-4 h-4 shrink-0" />
                 @kanhaiya_tkd_03
               </a>
             </div>
@@ -449,7 +452,7 @@ export default function YoddhaScrollView({
       {/* 04 — BLUE BELT STANDARDS & TRUST (Replaces Empty Affiliation Placeholders) */}
       <section
         data-belt-section
-        className="relative bg-[#0F172A] text-[#F1F5F9] px-5 py-16"
+        className="relative overflow-x-clip bg-[#0F172A] text-[#F1F5F9] px-5 py-16"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#38BDF8]" />
         <div className="max-w-6xl mx-auto">
@@ -486,7 +489,7 @@ export default function YoddhaScrollView({
       {/* 05 — RED BELT REVIEWS, LOCATION & ADMISSION */}
       <section
         data-belt-section
-        className="relative bg-[#7F1D1D] text-[#FEFCE8] px-5 py-16"
+        className="relative overflow-x-clip bg-[#7F1D1D] text-[#FEFCE8] px-5 py-16"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#F59E0B]" />
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-6 items-center">
@@ -503,24 +506,24 @@ export default function YoddhaScrollView({
                 href={MAPS_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B] text-[#0F172A] px-5 py-2.5 text-sm font-semibold"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F59E0B] text-[#0F172A] px-5 py-2.5 text-sm font-semibold"
               >
-                <MapPin className="w-4 h-4" />
+                <MapPin className="w-4 h-4 shrink-0" />
                 Get Directions
               </a>
               <a
                 href="/admission-form/yoddha-admission-form.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:bg-white/10"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold hover:bg-white/10"
               >
-                <FileText className="w-4 h-4" />
+                <FileText className="w-4 h-4 shrink-0" />
                 Admission Form
               </a>
             </div>
           </div>
 
-          <div className="slide-right rounded-3xl bg-[#291512] border border-[#F59E0B]/30 p-6 space-y-3">
+          <div className="slide-right min-w-0 rounded-3xl bg-[#291512] border border-[#F59E0B]/30 p-6 space-y-3">
             <div className="flex items-center gap-2 text-[#F59E0B]">
               <Star className="w-5 h-5 fill-[#F59E0B]" />
               <span className="font-display text-3xl font-bold">5.0 / 5.0</span>
@@ -533,9 +536,9 @@ export default function YoddhaScrollView({
               href="https://www.instagram.com/yoddha_taekwondo_academy_03/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs font-mono text-[#FCD34D] hover:underline"
+              className="inline-flex min-h-[44px] items-center gap-2 text-xs font-mono text-[#FCD34D] hover:underline"
             >
-              <Instagram className="w-4 h-4" />
+              <Instagram className="w-4 h-4 shrink-0" />
               @yoddha_taekwondo_academy_03
             </a>
 
@@ -544,7 +547,11 @@ export default function YoddhaScrollView({
               <p className="slide-left mb-2 text-xs font-mono uppercase tracking-[0.25em] text-[#FCD34D]">
                 What Parents & Students Say
               </p>
-              <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2">
+              <div
+                data-carousel="true"
+                data-no-tab-swipe="true"
+                className="no-scrollbar -mx-2 flex gap-4 overflow-x-auto snap-x snap-mandatory px-2 pb-2 [-webkit-overflow-scrolling:touch]"
+              >
                 {SITE_CONFIG.reviews.map((review) => (
                   <div
                     key={review.id}
@@ -592,7 +599,7 @@ export default function YoddhaScrollView({
       {/* 06 — GALLERY SNAP REEL */}
       <section
         data-belt-section
-        className="relative bg-[#18181B] text-white px-5 py-16"
+        className="relative overflow-x-clip bg-[#18181B] text-white px-5 py-16"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#A99BEA]" />
         <div className="max-w-6xl mx-auto">
@@ -606,7 +613,11 @@ export default function YoddhaScrollView({
               Swipe →
             </span>
           </div>
-          <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-3">
+          <div
+            data-carousel="true"
+            data-no-tab-swipe="true"
+            className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto snap-x snap-mandatory px-5 pb-3 [-webkit-overflow-scrolling:touch] sm:mx-0 sm:px-0"
+          >
             {GALLERY_IMAGES.map((img) => (
               <button
                 key={img.src}
@@ -616,6 +627,8 @@ export default function YoddhaScrollView({
                 <img
                   src={img.src}
                   alt={img.alt}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover hover:scale-105 transition duration-300"
                 />
               </button>
@@ -627,7 +640,7 @@ export default function YoddhaScrollView({
       {/* 07 — BLACK BELT CTA */}
       <section
         data-belt-section
-        className="relative bg-[#09090B] text-[#FAFAFA] px-5 py-20 text-center"
+        className="relative overflow-x-clip bg-[#09090B] text-[#FAFAFA] px-5 py-20 text-center"
       >
         <div className="belt-stripe absolute top-0 inset-x-0 h-2 bg-[#EAB308]" />
         <div className="max-w-3xl mx-auto space-y-5">
@@ -640,14 +653,14 @@ export default function YoddhaScrollView({
           <div className="pt-4 flex flex-wrap justify-center gap-3">
             <button
               onClick={() => go("/booking")}
-              className="inline-flex items-center gap-2 rounded-full bg-[#EAB308] text-[#09090B] px-7 py-3.5 text-sm font-bold hover:bg-[#FACC15] transition"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#EAB308] text-[#09090B] px-7 py-3.5 text-sm font-bold hover:bg-[#FACC15] transition"
             >
               Book a Trial
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
             <button
               onClick={() => go("/taekwondo")}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold hover:bg-white/10 transition"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold hover:bg-white/10 transition"
             >
               Explore Taekwondo
             </button>
@@ -667,10 +680,10 @@ export default function YoddhaScrollView({
           >
             <button
               onClick={() => setBioOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-full bg-black/25 hover:bg-black/40"
+              className="absolute top-3 right-3 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/25 hover:bg-black/40"
               aria-label="Close"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
             <h3 className="font-display text-2xl font-bold uppercase">
               Coach Kanhaiya Khandelwal
@@ -700,7 +713,7 @@ export default function YoddhaScrollView({
         >
           <button
             onClick={() => setLightboxSrc(null)}
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/15 text-white"
+            className="absolute top-4 right-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -708,7 +721,7 @@ export default function YoddhaScrollView({
           <img
             src={lightboxSrc}
             alt="Gallery preview"
-            className="max-h-[85vh] max-w-full rounded-2xl object-contain"
+            className="max-h-[85dvh] max-w-full rounded-2xl object-contain"
           />
         </div>
       )}

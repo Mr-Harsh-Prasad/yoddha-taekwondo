@@ -407,11 +407,11 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
   const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <section className="relative min-h-[100svh] w-full overflow-hidden bg-transparent text-[#2D1622]">
-      <div className="mx-auto max-w-[920px] px-6 pb-16 pt-16 sm:px-10 sm:pb-20 sm:pt-20 lg:px-16">
+    <section className="relative min-h-[100svh] w-full overflow-x-clip bg-transparent text-[#2D1622]">
+      <div className="mx-auto max-w-[920px] px-5 pb-16 pt-6 sm:px-10 sm:pb-20 sm:pt-10 lg:px-16">
         <Link
           href="/"
-          className="mb-8 inline-flex items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#5C3B4D] transition-colors hover:text-[#E11D74]"
+          className="mb-8 inline-flex min-h-[44px] items-center gap-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.16em] text-[#5C3B4D] transition-colors hover:text-[#E11D74]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Academy
@@ -440,7 +440,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
         >
           <button
             onClick={() => setRecommenderOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between gap-3"
+            className="flex min-h-[44px] w-full items-center justify-between gap-3"
             aria-expanded={recommenderOpen}
             aria-label="Not sure which batch? Toggle program recommender"
           >
@@ -470,7 +470,8 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                       key={g.id}
                       onClick={() => handleAgeSelect(g.id)}
                       className={cn(
-                        'shrink-0 rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors',
+                        'shrink-0 inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.12em] transition-colors',
+                        lang === 'hi' ? 'leading-normal' : '',
                         active
                           ? 'border-[#E11D74] bg-[#E11D74] font-semibold text-white shadow-sm'
                           : 'border-[#CBD5E1] bg-white/90 text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3] hover:text-[#2D1622]'
@@ -493,7 +494,8 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                       key={g.id}
                       onClick={() => handleGoalSelect(g.id)}
                       className={cn(
-                        'shrink-0 rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors',
+                        'shrink-0 inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.12em] transition-colors',
+                        lang === 'hi' ? 'leading-normal' : '',
                         active
                           ? 'border-[#E11D74] bg-[#E11D74] font-semibold text-white shadow-sm'
                           : 'border-[#CBD5E1] bg-white/90 text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3] hover:text-[#2D1622]'
@@ -538,7 +540,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                 onBlur={() => handleBlur('studentName')}
                 placeholder={t.bookingStudentNamePlaceholder}
                 className={cn(
-                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base',
+                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]',
                   touched.studentName && errors.studentName
                     ? 'border-[#BE123C] focus:ring-[#FECDD3]'
                     : ''
@@ -568,7 +570,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                 onBlur={() => handleBlur('age')}
                 placeholder={t.bookingAgePlaceholder}
                 className={cn(
-                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base',
+                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]',
                   touched.age && errors.age ? 'border-[#BE123C] focus:ring-[#FECDD3]' : ''
                 )}
                 aria-invalid={touched.age && Boolean(errors.age)}
@@ -594,7 +596,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                 onBlur={() => handleBlur('phone')}
                 placeholder={t.bookingPhonePlaceholder}
                 className={cn(
-                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base',
+                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]',
                   touched.phone && errors.phone ? 'border-[#BE123C] focus:ring-[#FECDD3]' : ''
                 )}
                 aria-invalid={touched.phone && Boolean(errors.phone)}
@@ -620,7 +622,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
               onChange={(e) => handleChange('parentName', e.target.value)}
               onBlur={() => handleBlur('parentName')}
               placeholder={t.bookingParentNamePlaceholder}
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
             />
           </div>
 
@@ -634,7 +636,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
               value={form.program}
               onChange={(e) => handleChange('program', e.target.value)}
               onBlur={() => handleBlur('program')}
-              className="w-full cursor-pointer appearance-none rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base"
+              className="w-full cursor-pointer appearance-none rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
               aria-invalid={touched.program && Boolean(errors.program)}
             >
               <option value="" disabled className="text-[#94A3B8]">
@@ -660,32 +662,38 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
             </label>
 
             {/* Next-6-Training-Days Pill Picker (skip Sundays) */}
-            <div className="flex items-end gap-3 overflow-x-auto no-scrollbar pb-1 sm:overflow-visible sm:pb-0">
+            <div
+              data-carousel="true"
+              data-no-tab-swipe="true"
+              className="no-scrollbar -mx-1 flex items-end gap-2.5 overflow-x-auto snap-x snap-mandatory px-1 pb-1 [-webkit-overflow-scrolling:touch] sm:overflow-visible sm:pb-0"
+            >
               {nextSixDays.map((day) => {
                 const active = form.preferredDate === day.iso;
                 return (
                   <button
                     key={day.iso}
+                    type="button"
                     onClick={() => handleSelectDay(day.iso)}
                     className={cn(
-                      'shrink-0 rounded-xl border px-4 py-2.5 font-mono-tech text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 whitespace-nowrap',
+                      'snap-start shrink-0 min-h-[44px] min-w-[54px] rounded-xl border px-3.5 py-2 font-mono-tech text-[11px] font-semibold uppercase tracking-[0.12em] transition-all duration-200 whitespace-nowrap',
                       active
                         ? 'border-[#E11D74] bg-[#E11D74] text-white shadow-sm'
                         : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3]'
                     )}
                   >
-                    <span className="block text-[10px] text-[#94A3B8]">{day.day}</span>
+                    <span className={cn('block text-[10px]', active ? 'text-white/80' : 'text-[#94A3B8]')}>{day.day}</span>
                     <span className="block">{day.date}</span>
                   </button>
                 );
               })}
               <button
+                type="button"
                 onClick={() => {
                   // fallback to input focus
                   const input = formRef.current?.querySelector('input[type="date"]') as HTMLElement | null;
                   input?.focus();
                 }}
-                className="shrink-0 rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-mono font-semibold text-[#94A3B8] hover:border-[#F472B6] transition"
+                className="snap-start shrink-0 inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-xs font-mono font-semibold text-[#5C3B4D] hover:border-[#F472B6] transition"
                 aria-label="Pick another date"
               >
                 <Calendar className="w-3.5 h-3.5 mr-1.5" /> Pick another
@@ -701,7 +709,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
                 onChange={handleFallbackDateChange}
                 onBlur={() => handleBlur('preferredDate')}
                 className={cn(
-                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base',
+                  'w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]',
                   touched.preferredDate && errors.preferredDate
                     ? 'border-[#BE123C] focus:ring-[#FECDD3]'
                     : ''
@@ -770,7 +778,7 @@ export default function BookingForm({ whatsappConfigured }: BookingFormProps) {
               onBlur={() => handleBlur('additionalMessage')}
               rows={4}
               placeholder={t.bookingAdditionalMessagePlaceholder}
-              className="w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-sm text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8] sm:text-base"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-[#FDF8F3] px-5 py-3.5 text-base text-[#2D1622] transition-all duration-200 placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
             />
           </div>
 

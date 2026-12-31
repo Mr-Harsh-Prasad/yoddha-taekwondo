@@ -192,7 +192,7 @@ export function TaekwondoView() {
   };
 
   return (
-    <div className="min-h-full bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] px-5 pt-16 pb-[calc(96px+env(safe-area-inset-bottom))] text-[#2D1622] sm:px-8 lg:px-14">
+    <div className="min-h-full bg-gradient-to-b from-[#FDF8F3] via-[#FFF4F8] to-[#F1F5F9] px-5 pt-[4.5rem] pb-[calc(6rem+env(safe-area-inset-bottom))] text-[#2D1622] sm:px-8 lg:px-14">
       <div className="mx-auto max-w-[1120px]">
         {/* Header */}
         <header className="mb-6">
@@ -222,14 +222,14 @@ export function TaekwondoView() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search tenets, belts, kicks, poomsae, kyorugi..."
                 aria-label="Search Taekwondo theory and syllabus"
-                className="h-11 w-full rounded-full border border-[#CBD5E1] bg-white pl-10 pr-10 text-sm text-[#2D1622] shadow-sm placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
+                className="h-11 w-full rounded-full border border-[#CBD5E1] bg-white pl-10 pr-12 text-base text-[#2D1622] shadow-sm placeholder:text-[#94A3B8] focus:border-[#E11D74] focus:outline-none focus:ring-2 focus:ring-[#FBCFE8]"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery('')}
                   aria-label="Clear search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#7E586B] hover:text-[#E11D74]"
+                  className="absolute right-0.5 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-[#7E586B] hover:text-[#E11D74]"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -237,8 +237,9 @@ export function TaekwondoView() {
             </div>
 
             <div
-              className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5"
+              className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto snap-x snap-mandatory px-1 pb-0.5 [-webkit-overflow-scrolling:touch]"
               data-no-tab-swipe="true"
+              data-carousel="true"
               role="tablist"
               aria-label="Filter Taekwondo categories"
             >
@@ -252,7 +253,7 @@ export function TaekwondoView() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setCategory(chip.id)}
-                    className={`shrink-0 rounded-full border px-3.5 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.14em] transition-colors ${active
+                    className={`snap-start shrink-0 inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 py-1.5 font-mono-tech text-[11px] uppercase tracking-[0.12em] transition-colors ${lang === 'hi' ? 'leading-normal' : ''} ${active
                       ? 'border-[#E11D74] bg-[#E11D74] font-semibold text-white shadow-sm'
                       : 'border-[#CBD5E1] bg-white/90 text-[#5C3B4D] hover:border-[#F472B6] hover:bg-[#FCE7F3] hover:text-[#2D1622]'}`}
                   >
@@ -304,18 +305,14 @@ export function TaekwondoView() {
                           }}
                           disabled={!('speechSynthesis' in window)}
                           className={cn(
-                            'shrink-0 rounded-full border px-2.5 py-0.5 font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors',
+                            'shrink-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border font-mono-tech text-[10px] uppercase tracking-[0.12em] transition-colors',
                             isSpeaking
                               ? 'border-[#E11D74] bg-[#E11D74] text-white'
                               : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
                           )}
                           aria-label={`Listen to ${tenet.title} pronunciation`}
                         >
-                          {isSpeaking ? (
-                            <Volume2 className="w-3 h-3" aria-hidden="true" />
-                          ) : (
-                            <Volume2 className="w-3 h-3" aria-hidden="true" />
-                          )}
+                          <Volume2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                       <h3 className="font-display mt-2 text-2xl font-bold uppercase text-[#2D1622]">
@@ -357,7 +354,7 @@ export function TaekwondoView() {
                       }}
                       disabled={!('speechSynthesis' in window)}
                       className={cn(
-                        'shrink-0 rounded-xl border px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.12em] transition-colors',
+                        'shrink-0 inline-flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-4 py-2 font-mono-tech text-xs font-semibold uppercase tracking-[0.12em] transition-colors',
                         isSpeaking
                           ? 'border-[#E11D74] bg-[#E11D74] text-white shadow-sm'
                           : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
@@ -442,7 +439,7 @@ export function TaekwondoView() {
                               type="button"
                               onClick={() => toggleBeltPillar(stage.rank, i)}
                               className={cn(
-                                'rounded-lg border px-2 py-1.5 font-mono-tech text-[9px] uppercase tracking-[0.1em] transition-all',
+                                'min-h-[44px] rounded-lg border px-2 py-1.5 font-mono-tech text-[10px] uppercase tracking-[0.08em] transition-all',
                                 done[i]
                                   ? 'border-[#E11D74] bg-[#E11D74] text-white'
                                   : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#5C3B4D] hover:bg-[#FCE7F3]'
@@ -469,7 +466,7 @@ export function TaekwondoView() {
                 <button
                   type="button"
                   onClick={resetBeltProgress}
-                  className="text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#94A3B8] hover:text-[#E11D74]"
+                  className="inline-flex min-h-[44px] items-center px-3 text-xs font-mono font-semibold uppercase tracking-[0.12em] text-[#94A3B8] hover:text-[#E11D74]"
                 >
                   Reset Progress
                 </button>
@@ -604,26 +601,27 @@ export function TaekwondoView() {
                   <h3 className="font-display mt-1 text-xl font-bold uppercase text-[#2D1622]">{t.checklistTitle}</h3>
                   <ul className="mt-3 space-y-2">
                     {CHECKLIST_ITEMS.map((tip, i) => (
-                      <li key={tip} className="flex items-start gap-2.5 text-xs text-[#2D1622] sm:text-sm">
+                      <li key={tip} className="flex items-center gap-3 text-xs text-[#2D1622] sm:text-sm">
                         <button
                           type="button"
                           onClick={() => toggleFirstDayItem(i)}
                           className={cn(
-                            'shrink-0 rounded border px-1.5 py-1 font-mono-tech text-[10px] font-bold uppercase tracking-[0.1em] transition-all',
+                            'shrink-0 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border font-mono-tech text-[10px] font-bold uppercase tracking-[0.1em] transition-all',
                             firstDayChecked[i]
                               ? 'border-[#E11D74] bg-[#E11D74] text-white'
                               : 'border-[#CBD5E1] bg-white text-[#5C3B4D] hover:bg-[#FCE7F3]'
                           )}
                           aria-pressed={firstDayChecked[i]}
+                          aria-label={firstDayChecked[i] ? `Uncheck: ${tip}` : `Check: ${tip}`}
                         >
-                          {firstDayChecked[i] ? <Check className="w-3 h-3" aria-hidden="true" /> : null}
+                          {firstDayChecked[i] ? <Check className="w-4 h-4" aria-hidden="true" /> : null}
                         </button>
                         <span className={firstDayChecked[i] ? 'line-through text-[#94A3B8]' : ''}>{tip}</span>
                       </li>
                     ))}
                   </ul>
                   {allFirstDayChecked && (
-                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#E11D74] bg-[#FCE7F3] p-4">
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[#E11D74] bg-[#FCE7F3] p-4">
                       <Volume2 className="w-5 h-5 text-[#BE123C]" />
                       <div>
                         <p className="font-display text-sm font-bold uppercase text-[#2D1622]">{t.checklistReady}</p>
@@ -632,7 +630,7 @@ export function TaekwondoView() {
                       <button
                         type="button"
                         onClick={goToBooking}
-                        className="ml-auto shrink-0 rounded-full border border-[#E11D74] bg-[#E11D74] px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-[#0F172A] hover:bg-[#BE185D] transition"
+                        className="ml-auto shrink-0 inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#E11D74] bg-[#E11D74] px-5 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-white hover:bg-[#BE185D] transition"
                       >
                         {t.checklistBookTrial}
                       </button>
